@@ -51,7 +51,7 @@ local function card(children, extra)
 end
 
 local function iconBadge(glyph, active)
-  return ui.box({
+  return ui.column({
     width = 34,
     height = 34,
     radius = 17,
@@ -213,11 +213,19 @@ local function quickTiles()
       iconBadge("battery-charging", powerProfile == "power-saver"),
       ui.label({ text = "Power mode", fontSize = 11, fontWeight = "bold" }),
       ui.label({ text = powerProfile, fontSize = 10, color = "secondary", maxLines = 1 }),
-      ui.button({
-        text = powerProfile == "power-saver" and "Power Saver On" or "Power Saver",
-        controlSize = "sm",
-        variant = powerProfile == "power-saver" and "primary" or "secondary",
-        onClick = "setSaver",
+      ui.row({ gap = 5 }, {
+        ui.button({
+          text = "Saver",
+          controlSize = "sm",
+          variant = powerProfile == "power-saver" and "primary" or "ghost",
+          onClick = "setSaver",
+        }),
+        ui.button({
+          text = "Balanced",
+          controlSize = "sm",
+          variant = powerProfile == "balanced" and "primary" or "ghost",
+          onClick = "setBalanced",
+        }),
       }),
     }),
     ui.column({
@@ -229,13 +237,15 @@ local function quickTiles()
     }, {
       iconBadge("battery-full", batteryPercent > 20),
       ui.label({ text = "Battery", fontSize = 11, fontWeight = "bold" }),
-      ui.label({ text = batteryStatus, fontSize = 10, color = "secondary", maxLines = 1 }),
-      ui.button({
-        text = "Balanced",
-        controlSize = "sm",
-        variant = powerProfile == "balanced" and "primary" or "secondary",
-        onClick = "setBalanced",
+      ui.ring({
+        progress = batteryPercent / 100,
+        width = 42,
+        height = 42,
+        fill = "primary",
+        track = "surface_variant",
+        thickness = 4,
       }),
+      ui.label({ text = batteryStatus, fontSize = 10, color = "secondary", maxLines = 1 }),
     }),
   })
 end
@@ -304,18 +314,6 @@ function render()
   end
 
   panel.render(ui.column({ gap = 9, padding = 12, flexGrow = 1 }, {
-    ui.row({ align = "center", justify = "space_between" }, {
-      ui.column({ gap = 1 }, {
-        ui.label({ text = "Control Center", fontSize = 16, fontWeight = "bold" }),
-        ui.label({ text = os.date("%A, %d %B"), fontSize = 10, color = "secondary" }),
-      }),
-      ui.button({
-        glyph = "refresh-cw",
-        variant = "ghost",
-        tooltip = "Refresh",
-        onClick = "refreshAll",
-      }),
-    }),
     ui.scroll({ gap = 9, flexGrow = 1 }, content),
   }))
 end
