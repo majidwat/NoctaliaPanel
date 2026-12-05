@@ -4,24 +4,23 @@ Independent, widget-anchored popups for Noctalia Shell v5.6.0.
 
 ## Included popups
 
-| Widget | Popup | System integration |
+| Existing bar widget | Independent popup | System integration |
 |---|---|---|
-| Wi-Fi | Radio state, nearby networks, connect by SSID/password | NetworkManager / nmcli |
+| Network | Wi-Fi radio state, nearby networks, connect by SSID/password | NetworkManager / nmcli |
 | Bluetooth | Power, discovery, connect/disconnect by MAC address | BlueZ / bluetoothctl |
-| Audio | Output and microphone volume/mute | PipeWire / WirePlumber / wpctl |
+| Volume | Output and microphone volume/mute | PipeWire / WirePlumber / wpctl |
 | Battery | Charge, state, time remaining, power profile | UPower / power-profiles-daemon |
 | Brightness | Current level and adjustment | brightnessctl |
-| Clock | Live clock and calendar | Luau date/time |
-| Notifications | Dedicated notification controls and DND toggle | Noctalia IPC |
+| Clock | Live clock and navigable monthly calendar | Luau date/time |
+| Notifications | DND status, toggle, clear active, clear history | Noctalia IPC |
 
-Each widget opens its matching plugin panel, not the built-in Control Center.
+Each plugin panel is independent. Clicking one of these widgets does not open the built-in Control Center.
 
 ## Compatibility
 
 - Noctalia Shell v5.6.0
 - Plugin API 56
 - Wayland session
-- External commands listed above must be installed for their corresponding controls.
 
 The plugin uses only APIs available by plugin API 56. It does not patch Noctalia files.
 
@@ -33,15 +32,15 @@ noctalia msg plugins enable majidwat/noctalia-panel
 noctalia msg plugins list
 ~~~
 
-Then open Noctalia Settings → Bar and add the seven NoctaliaPanel widgets to the desired bar.
+Then keep the built-in bar widgets and merge the contents of [examples/builtin-widget-actions.toml](../examples/builtin-widget-actions.toml) into your Noctalia config. This changes only their left-click actions; their native status display remains intact.
 
-For every plugin panel, open Settings → Plugins → NoctaliaPanel and configure:
+All seven plugin panels already declare these defaults in plugin.toml:
 - Placement: Floating
 - Position: Auto
 - Open near clicked widget: Enabled
-- Layer: Follow (already declared in the manifest)
+- Layer: Follow
 
-This setting anchors each popup to the bar widget that opened it. No compositor-specific rules or coordinate polling are used.
+No manual placement changes should be necessary unless you have overridden the plugin's panel settings before.
 
 ## System dependencies
 
@@ -65,7 +64,19 @@ Do not replace a working audio stack or blindly enable services.
 
 - Wi-Fi scanning/connection requires NetworkManager and a working NetworkManager service. SSIDs and passwords are passed as argv values, not interpolated into shell commands.
 - Bluetooth discovery and connection require BlueZ and a powered adapter.
-- Audio controls use the default PipeWire sink/source. Device selection is not included in this implementation.
+- Audio controls use the default PipeWire sink/source. Device selection is not included.
 - Brightness control requires a supported backlight device and permissions for brightnessctl.
-- Notification history is not exposed through the Noctalia v5.6.0 Plugin API. The dedicated notification popup provides a DND control and explains this limitation; it does not fabricate a notification list or replace Noctalia notification storage.
-- The clock popup displays the current date and time. It does not claim calendar-provider/event sync.
+- Notification history is not exposed as a list through the Noctalia v5.6.0 Plugin API. This popup can read DND status, toggle DND, clear active notifications, and clear history, but cannot render the notification history list itself.
+- The clock popup includes a navigable monthly calendar but does not claim calendar-provider/event sync.
+
+## Development
+
+~~~text
+noctalia-panel/
+  plugin.toml
+  widgets/
+  panels/
+  translations/
+~~~
+
+Luau scripts hot-reload after edits. Manifest changes require a config reload or plugin refresh.
