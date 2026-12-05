@@ -1,11 +1,11 @@
 [[plugin]]
 id = "majidwat/noctalia-panel"
 name = "NoctaliaPanel"
-version = "0.2.4"
+version = "0.2.5"
 author = "majidwat"
 license = "MIT"
 icon = "layout-dashboard"
-description = "macOS Ventura-style Control Center with connectivity, focus, display, sound, battery, optional media controls, and a separate calendar panel."
+description = "Redesigned macOS-inspired Control Center with readable connectivity controls, focus, battery, power, display, sound, optional media controls, and a separate calendar panel."
 deprecated = false
 plugin_api = 56
 tags = ["panel", "wifi", "bluetooth", "audio", "battery", "clock", "notifications"]
