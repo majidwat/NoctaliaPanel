@@ -14,10 +14,19 @@ local password = ""
 local networks = ""
 local deviceAddress = ""
 local bluetoothDevices = ""
+local wifiExpanded = false
+local bluetoothExpanded = false
+local hasPlayerctl = false
+local mediaTitle = ""
+local mediaArtist = ""
+local mediaStatus = ""
 
 local function run(argv, callback)
   if not noctalia.commandExists(argv[1]) then
-    if callback then callback({ exitCode = 127, stdout = "", stderr = argv[1] .. " is not installed." }) end
+    if callback then
+      callback({ exitCode = 127, stdout = "", stderr = argv[1] .. " is not installed." })
+    end
+    render()
     return
   end
   noctalia.runAsync(argv, function(result)
@@ -27,181 +36,491 @@ local function run(argv, callback)
 end
 
 local function card(children, extra)
-  local props = { gap = 10, padding = 13, fill = "surface_container/0.82", radius = 18 }
+  local props = {
+    gap = 9,
+    padding = 12,
+    fill = "surface_container/0.84",
+    border = "outline_variant/0.35",
+    borderWidth = 1,
+    radius = 16,
+  }
   if extra then
     for k, v in pairs(extra) do props[k] = v end
   end
   return ui.column(props, children)
 end
 
-local function iconTile(title, glyph, checked, status, callback)
-  return ui.column({ gap = 8, padding = 12, fill = checked and "primary" or "surface_container_high", radius = 15, flexGrow = 1 }, {
-    ui.row({ align = "center", justify = "space_between" }, {
-      ui.glyph({ name = glyph, size = 21, color = checked and "on_primary" or "on_surface" }),
-      ui.toggle({ checked = checked, onChange = callback }),
+local function iconBadge(glyph, active)
+  return ui.box({
+    width = 34,
+    height = 34,
+    radius = 17,
+    fill = active and "primary" or "surface_container_high",
+    align = "center",
+    justify = "center",
+  }, {
+    ui.glyph({
+      name = glyph,
+      size = 17,
+      color = active and "on_primary" or "on_surface",
     }),
-    ui.label({ text = title, fontWeight = "bold", color = checked and "on_primary" or "on_surface" }),
-    ui.label({ text = status, fontSize = 10, color = checked and "on_primary/0.8" or "secondary" }),
   })
 end
 
-local function readVolume()
-  run({ "wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@" }, function(r)
-    if r.exitCode == 0 then
-      local n = tonumber(r.stdout:match("([%d%.]+)"))
-      if n then volume = math.floor(math.min(1, n) * 100 + 0.5) end
-      outputStatus = r.stdout:find("MUTED", 1, true) and "Muted" or (tostring(volume) .. "%")
-    else outputStatus = "Unavailable" end
-  end)
+local function settingRow(glyph, title, status, checked, callback)
+  return ui.row({ gap = 9, align = "center" }, {
+    iconBadge(glyph, checked),
+    ui.column({ gap = 1, flexGrow = 1 }, {
+      ui.label({ text = title, fontSize = 12, fontWeight = "bold" }),
+      ui.label({ text = status, fontSize = 10, color = "secondary", maxLines = 1 }),
+    }),
+    ui.toggle({ checked = checked, onChange = callback }),
+  })
+end
+
+local function connectivityCard()
+  local children = {
+    ui.label({ text = "Connectivity", fontSize = 11, fontWeight = "bold", color = "secondary" }),
+    settingRow("wifi", "Wi-Fi", wifiStatus, wifiOn, "setWifi"),
+    ui.row({ justify = "end" }, {
+      ui.button({
+        text = wifiExpanded and "Hide details" or "Details",
+        glyph = wifiExpanded and "chevron-up" or "chevron-down",
+        variant = "ghost",
+        controlSize = "sm",
+        onClick = "toggleWifiDetails",
+      }),
+    }),
+  }
+
+  if wifiExpanded then
+    table.insert(children, ui.button({
+      text = "Scan networks",
+      glyph = "radar",
+      variant = "secondary",
+      controlSize = "sm",
+      onClick = "scanWifi",
+    }))
+    if networks ~= "" then
+      table.insert(children, ui.label({
+        text = networks,
+        fontSize = 10,
+        color = "secondary",
+        maxLines = 4,
+      }))
+    end
+    table.insert(children, ui.input({
+      value = ssid,
+      placeholder = "Wi-Fi network name",
+      controlSize = "sm",
+      onChange = "setSSID",
+    }))
+    table.insert(children, ui.input({
+      value = password,
+      placeholder = "Password",
+      password = true,
+      controlSize = "sm",
+      onChange = "setPassword",
+    }))
+    table.insert(children, ui.button({
+      text = "Join network",
+      variant = "primary",
+      controlSize = "sm",
+      onClick = "connectWifi",
+    }))
+  end
+
+  table.insert(children, ui.separator({ color = "outline_variant/0.45" }))
+  table.insert(children, settingRow("bluetooth", "Bluetooth", bluetoothStatus, bluetoothOn, "setBluetooth"))
+  table.insert(children, ui.row({ justify = "end" }, {
+    ui.button({
+      text = bluetoothExpanded and "Hide details" or "Details",
+      glyph = bluetoothExpanded and "chevron-up" or "chevron-down",
+      variant = "ghost",
+      controlSize = "sm",
+      onClick = "toggleBluetoothDetails",
+    }),
+  }))
+
+  if bluetoothExpanded then
+    table.insert(children, ui.button({
+      text = "Find devices",
+      glyph = "bluetooth-searching",
+      variant = "secondary",
+      controlSize = "sm",
+      onClick = "scanBluetooth",
+    }))
+    if bluetoothDevices ~= "" then
+      table.insert(children, ui.label({
+        text = bluetoothDevices,
+        fontSize = 10,
+        color = "secondary",
+        maxLines = 4,
+      }))
+    end
+    table.insert(children, ui.input({
+      value = deviceAddress,
+      placeholder = "Bluetooth device address",
+      controlSize = "sm",
+      onChange = "setDeviceAddress",
+    }))
+    table.insert(children, ui.row({ gap = 6 }, {
+      ui.button({ text = "Connect", controlSize = "sm", onClick = "connectBluetooth" }),
+      ui.button({ text = "Disconnect", variant = "ghost", controlSize = "sm", onClick = "disconnectBluetooth" }),
+    }))
+  end
+
+  return card(children, { flexGrow = 1 })
+end
+
+local function focusCard()
+  return card({
+    ui.row({ align = "center", gap = 9 }, {
+      iconBadge("moon", dndOn),
+      ui.column({ gap = 1, flexGrow = 1 }, {
+        ui.label({ text = "Focus", fontSize = 12, fontWeight = "bold" }),
+        ui.label({
+          text = dndOn and "Do Not Disturb" or "Off",
+          fontSize = 10,
+          color = "secondary",
+        }),
+      }),
+      ui.toggle({ checked = dndOn, onChange = "setDnd" }),
+    }),
+    ui.separator({ color = "outline_variant/0.45" }),
+    ui.row({ align = "center", justify = "space_between" }, {
+      ui.label({ text = "Notifications", fontSize = 11, color = "secondary" }),
+      ui.button({
+        glyph = "bell-off",
+        text = "Clear",
+        variant = "ghost",
+        controlSize = "sm",
+        onClick = "clearActive",
+      }),
+    }),
+  })
+end
+
+local function quickTiles()
+  return ui.row({ gap = 8 }, {
+    ui.column({
+      flexGrow = 1,
+      gap = 7,
+      padding = 10,
+      radius = 14,
+      fill = "surface_container_high",
+    }, {
+      iconBadge("battery-charging", powerProfile == "power-saver"),
+      ui.label({ text = "Power mode", fontSize = 11, fontWeight = "bold" }),
+      ui.label({ text = powerProfile, fontSize = 10, color = "secondary", maxLines = 1 }),
+      ui.button({
+        text = powerProfile == "power-saver" and "Power Saver On" or "Power Saver",
+        controlSize = "sm",
+        variant = powerProfile == "power-saver" and "primary" or "secondary",
+        onClick = "setSaver",
+      }),
+    }),
+    ui.column({
+      flexGrow = 1,
+      gap = 7,
+      padding = 10,
+      radius = 14,
+      fill = "surface_container_high",
+    }, {
+      iconBadge("battery-full", batteryPercent > 20),
+      ui.label({ text = "Battery", fontSize = 11, fontWeight = "bold" }),
+      ui.label({ text = batteryStatus, fontSize = 10, color = "secondary", maxLines = 1 }),
+      ui.button({
+        text = "Balanced",
+        controlSize = "sm",
+        variant = powerProfile == "balanced" and "primary" or "secondary",
+        onClick = "setBalanced",
+      }),
+    }),
+  })
+end
+
+local function sliderCard(title, leftGlyph, rightGlyph, value, onChange, subtitle)
+  return card({
+    ui.label({ text = title, fontSize = 11, fontWeight = "bold", color = "secondary" }),
+    ui.row({ align = "center", gap = 9 }, {
+      ui.glyph({ name = leftGlyph, size = 17, color = "secondary" }),
+      ui.slider({
+        min = 0,
+        max = 100,
+        step = 1,
+        value = value,
+        flexGrow = 1,
+        onChange = onChange,
+      }),
+      ui.glyph({ name = rightGlyph, size = 17, color = "secondary" }),
+    }),
+    ui.row({ align = "center", justify = "space_between" }, {
+      ui.label({ text = subtitle, fontSize = 10, color = "secondary" }),
+      ui.label({ text = tostring(value) .. "%", fontSize = 10, color = "secondary" }),
+    }),
+  })
+end
+
+local function mediaCard()
+  if not hasPlayerctl or (mediaTitle == "" and mediaArtist == "") then return nil end
+  return card({
+    ui.row({ align = "center", gap = 10 }, {
+      iconBadge("music", true),
+      ui.column({ gap = 2, flexGrow = 1 }, {
+        ui.label({ text = mediaTitle ~= "" and mediaTitle or "Now Playing", fontSize = 12, fontWeight = "bold", maxLines = 1 }),
+        ui.label({ text = mediaArtist, fontSize = 10, color = "secondary", maxLines = 1 }),
+      }),
+      ui.button({ glyph = "skip-back", variant = "ghost", tooltip = "Previous", onClick = "mediaPrevious" }),
+      ui.button({
+        glyph = mediaStatus == "Playing" and "player-pause" or "player-play",
+        variant = "ghost",
+        tooltip = "Play / Pause",
+        onClick = "mediaPlayPause",
+      }),
+      ui.button({ glyph = "skip-forward", variant = "ghost", tooltip = "Next", onClick = "mediaNext" }),
+    }),
+  })
 end
 
 function render()
+  local topGrid = ui.row({ gap = 8, align = "stretch" }, {
+    connectivityCard(),
+    ui.column({ gap = 8, flexGrow = 1 }, {
+      focusCard(),
+      quickTiles(),
+    }),
+  })
+
+  local content = {
+    topGrid,
+    sliderCard("Display", "sun-dim", "sun", brightness, "setBrightness", "Brightness"),
+    sliderCard("Sound", "volume-1", "volume-2", volume, "setVolume", outputStatus),
+  }
+
+  local media = mediaCard()
+  if media then
+    table.insert(content, media)
+  end
+
   panel.render(ui.column({ gap = 9, padding = 12, flexGrow = 1 }, {
     ui.row({ align = "center", justify = "space_between" }, {
-      ui.label({ text = "Control Center", fontSize = 18, fontWeight = "bold" }),
-      ui.row({ align = "center", gap = 6 }, {
-        ui.label({ text = os.date("%H:%M"), fontSize = 13, color = "secondary" }),
-        ui.button({ glyph = "refresh-cw", variant = "ghost", tooltip = "Refresh", onClick = "refreshAll" }),
+      ui.column({ gap = 1 }, {
+        ui.label({ text = "Control Center", fontSize = 16, fontWeight = "bold" }),
+        ui.label({ text = os.date("%A, %d %B"), fontSize = 10, color = "secondary" }),
+      }),
+      ui.button({
+        glyph = "refresh-cw",
+        variant = "ghost",
+        tooltip = "Refresh",
+        onClick = "refreshAll",
       }),
     }),
-    ui.scroll({ gap = 9, flexGrow = 1 }, {
-      card({
-        ui.label({ text = "Connectivity", fontSize = 12, fontWeight = "bold", color = "secondary" }),
-        ui.row({ gap = 8 }, {
-          iconTile("Wi-Fi", "wifi", wifiOn, wifiStatus, "setWifi"),
-          iconTile("Bluetooth", "bluetooth", bluetoothOn, bluetoothStatus, "setBluetooth"),
-        }),
-        ui.row({ gap = 8 }, {
-          ui.button({ text = "Scan networks", glyph = "radar", variant = "ghost", onClick = "scanWifi" }),
-          ui.button({ text = "Find devices", glyph = "bluetooth-searching", variant = "ghost", onClick = "scanBluetooth" }),
-        }),
-        ui.label({ text = networks, fontSize = 10, color = "secondary" }),
-        ui.input({ value = ssid, placeholder = "Wi-Fi network name", controlSize = "sm", onChange = "setSSID" }),
-        ui.input({ value = password, placeholder = "Password", password = true, controlSize = "sm", onChange = "setPassword" }),
-        ui.button({ text = "Join network", variant = "secondary", controlSize = "sm", onClick = "connectWifi" }),
-        ui.label({ text = bluetoothDevices, fontSize = 10, color = "secondary" }),
-        ui.input({ value = deviceAddress, placeholder = "Bluetooth device address", controlSize = "sm", onChange = "setDeviceAddress" }),
-        ui.row({ gap = 8 }, {
-          ui.button({ text = "Connect", controlSize = "sm", onClick = "connectBluetooth" }),
-          ui.button({ text = "Disconnect", controlSize = "sm", variant = "ghost", onClick = "disconnectBluetooth" }),
-        }),
-      }),
-      card({
-        ui.label({ text = "Sound", fontSize = 12, fontWeight = "bold", color = "secondary" }),
-        ui.row({ align = "center", gap = 8 }, {
-          ui.glyph({ name = "volume-1", size = 18 }),
-          ui.slider({ min = 0, max = 100, step = 1, value = volume, flexGrow = 1, onChange = "setVolume" }),
-          ui.glyph({ name = "volume-2", size = 18 }),
-          ui.label({ text = tostring(volume) .. "%", fontSize = 11 }),
-        }),
-        ui.row({ align = "center", justify = "space_between" }, {
-          ui.label({ text = "Output volume", color = "secondary", fontSize = 10 }),
-          ui.label({ text = outputStatus, fontSize = 10 }),
-        }),
-      }),
-      card({
-        ui.label({ text = "Display", fontSize = 12, fontWeight = "bold", color = "secondary" }),
-        ui.row({ align = "center", gap = 8 }, {
-          ui.glyph({ name = "sun-dim", size = 18 }),
-          ui.slider({ min = 0, max = 100, step = 1, value = brightness, flexGrow = 1, onChange = "setBrightness" }),
-          ui.glyph({ name = "sun", size = 18 }),
-          ui.label({ text = tostring(brightness) .. "%", fontSize = 11 }),
-        }),
-      }),
-      ui.row({ gap = 8 }, {
-        card({
-          ui.row({ align = "center", gap = 7 }, {
-            ui.glyph({ name = "battery-full", size = 19 }),
-            ui.label({ text = "Battery", fontWeight = "bold", fontSize = 12 }),
-          }),
-          ui.ring({ progress = batteryPercent / 100, width = 48, height = 48, fill = "primary", track = "surface_variant", thickness = 4 }),
-          ui.label({ text = batteryStatus, fontSize = 10, color = "secondary" }),
-        }, { flexGrow = 1 }),
-        card({
-          ui.row({ align = "center", gap = 7 }, {
-            ui.glyph({ name = "zap", size = 19 }),
-            ui.label({ text = "Power mode", fontWeight = "bold", fontSize = 12 }),
-          }),
-          ui.label({ text = powerProfile, fontSize = 11, color = "secondary" }),
-          ui.button({ text = "Low Power", controlSize = "sm", onClick = "setSaver" }),
-          ui.button({ text = "Balanced", controlSize = "sm", onClick = "setBalanced" }),
-        }, { flexGrow = 1 }),
-      }),
-      card({
-        ui.row({ align = "center", justify = "space_between" }, {
-          ui.row({ align = "center", gap = 7 }, {
-            ui.glyph({ name = "moon", size = 18 }),
-            ui.label({ text = "Focus", fontWeight = "bold", fontSize = 12 }),
-          }),
-          ui.toggle({ checked = dndOn, onChange = "setDnd" }),
-        }),
-        ui.label({ text = dndOn and "Do Not Disturb is on" or "Do Not Disturb is off", fontSize = 10, color = "secondary" }),
-        ui.row({ gap = 8 }, {
-          ui.button({ text = "Clear notifications", variant = "ghost", controlSize = "sm", onClick = "clearActive" }),
-          ui.button({ text = "Clear history", variant = "ghost", controlSize = "sm", onClick = "clearHistory" }),
-        }),
-      }),
-    }),
+    ui.scroll({ gap = 9, flexGrow = 1 }, content),
   }))
 end
 
 function refreshAll()
-  run({ "nmcli", "-t", "-f", "WIFI", "radio" }, function(r) wifiOn = r.exitCode == 0 and r.stdout:lower():find("enabled", 1, true) ~= nil; wifiStatus = wifiOn and "Connected / enabled" or "Off" end)
-  run({ "bluetoothctl", "show" }, function(r) bluetoothOn = r.exitCode == 0 and r.stdout:find("Powered: yes", 1, true) ~= nil; bluetoothStatus = bluetoothOn and "On" or "Off" end)
+  hasPlayerctl = noctalia.commandExists("playerctl")
+
+  run({ "nmcli", "-t", "-f", "WIFI", "radio" }, function(r)
+    wifiOn = r.exitCode == 0 and r.stdout:lower():find("enabled", 1, true) ~= nil
+    wifiStatus = wifiOn and "Enabled" or "Off"
+  end)
+
+  run({ "nmcli", "-t", "-f", "ACTIVE,SSID", "connection", "show", "--active" }, function(r)
+    if r.exitCode == 0 then
+      local active = r.stdout:match("yes:([^\n]+)")
+      if active and active ~= "" then wifiStatus = active end
+    end
+  end)
+
+  run({ "bluetoothctl", "show" }, function(r)
+    bluetoothOn = r.exitCode == 0 and r.stdout:find("Powered: yes", 1, true) ~= nil
+    bluetoothStatus = bluetoothOn and "On" or "Off"
+  end)
+
   run({ "wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@" }, function(r)
-    if r.exitCode == 0 then local n = tonumber(r.stdout:match("([%d%.]+)")); if n then volume = math.floor(math.min(1, n) * 100 + 0.5) end; outputStatus = r.stdout:find("MUTED", 1, true) and "Muted" or (tostring(volume) .. "%") end
+    if r.exitCode == 0 then
+      local n = tonumber(r.stdout:match("([%d%.]+)"))
+      if n then volume = math.floor(math.min(1, n) * 100 + 0.5) end
+      outputStatus = r.stdout:find("MUTED", 1, true) and "Muted" or "Output volume"
+    end
   end)
-  run({ "brightnessctl", "-m" }, function(r) if r.exitCode == 0 then local n = tonumber(r.stdout:match(",(%d+)%%")); if n then brightness = n end end end)
+
+  run({ "brightnessctl", "-m" }, function(r)
+    if r.exitCode == 0 then
+      local n = tonumber(r.stdout:match(",(%d+)%%"))
+      if n then brightness = n end
+    end
+  end)
+
   run({ "upower", "-i", "/org/freedesktop/UPower/devices/DisplayDevice" }, function(r)
-    if r.exitCode == 0 then local n = tonumber(r.stdout:match("percentage:%s*(%d+)")); if n then batteryPercent = n end; batteryStatus = r.stdout:match("percentage:%s*([^\n]+)") or "Available" end
+    if r.exitCode == 0 then
+      local n = tonumber(r.stdout:match("percentage:%s*(%d+)"))
+      if n then batteryPercent = n end
+      batteryStatus = r.stdout:match("percentage:%s*([^\n]+)") or "Available"
+    end
   end)
-  run({ "powerprofilesctl", "get" }, function(r) if r.exitCode == 0 then powerProfile = r.stdout:gsub("%s+$", "") end end)
-  run({ "noctalia", "msg", "notification-dnd-status" }, function(r) if r.exitCode == 0 then local v = r.stdout:lower(); dndOn = v:find("true", 1, true) ~= nil or v:find("enabled", 1, true) ~= nil or v:find("on", 1, true) ~= nil end end)
+
+  run({ "powerprofilesctl", "get" }, function(r)
+    if r.exitCode == 0 then powerProfile = r.stdout:gsub("%s+$", "") end
+  end)
+
+  run({ "noctalia", "msg", "notification-dnd-status" }, function(r)
+    if r.exitCode == 0 then
+      local v = r.stdout:lower()
+      dndOn = v:find("true", 1, true) ~= nil or v:find("enabled", 1, true) ~= nil
+    end
+  end)
+
+  if hasPlayerctl then
+    run({ "playerctl", "metadata", "--format", "{{title}}|{{artist}}|{{status}}" }, function(r)
+      if r.exitCode == 0 then
+        mediaTitle, mediaArtist, mediaStatus = r.stdout:match("^([^|]*)|([^|]*)|([^|]*)")
+        mediaTitle = mediaTitle or ""
+        mediaArtist = mediaArtist or ""
+        mediaStatus = mediaStatus or ""
+      else
+        mediaTitle, mediaArtist, mediaStatus = "", "", ""
+      end
+    end)
+  end
 end
 
-function onOpen() refreshAll() end
-function update() render() end
+function onOpen()
+  refreshAll()
+end
+
+function update()
+  render()
+end
+
+function toggleWifiDetails()
+  wifiExpanded = not wifiExpanded
+  render()
+end
+
+function toggleBluetoothDetails()
+  bluetoothExpanded = not bluetoothExpanded
+  render()
+end
+
 function setWifi(value)
   local enabled = value == true or value == "true"
-  run({ "nmcli", "radio", "wifi", enabled and "on" or "off" }, function() wifiOn = enabled; wifiStatus = enabled and "Turning on…" or "Off" end)
+  run({ "nmcli", "radio", "wifi", enabled and "on" or "off" }, function()
+    wifiOn = enabled
+    wifiStatus = enabled and "Turning on…" or "Off"
+  end)
 end
+
 function setBluetooth(value)
   local enabled = value == true or value == "true"
-  run({ "bluetoothctl", "power", enabled and "on" or "off" }, function() bluetoothOn = enabled; bluetoothStatus = enabled and "Turning on…" or "Off" end)
+  run({ "bluetoothctl", "power", enabled and "on" or "off" }, function()
+    bluetoothOn = enabled
+    bluetoothStatus = enabled and "Turning on…" or "Off"
+  end)
 end
+
 function scanWifi()
-  run({ "nmcli", "-t", "-f", "IN-USE,SSID,SECURITY,SIGNAL", "device", "wifi", "list", "--rescan", "yes" }, function(r) networks = r.exitCode == 0 and r.stdout:gsub("%s+$", "") or "Scan failed" end)
+  run({ "nmcli", "-t", "-f", "IN-USE,SSID,SECURITY,SIGNAL", "device", "wifi", "list", "--rescan", "yes" }, function(r)
+    networks = r.exitCode == 0 and r.stdout:gsub("%s+$", "") or "Scan failed"
+  end)
 end
+
 function scanBluetooth()
-  run({ "bluetoothctl", "devices" }, function(r) bluetoothDevices = r.exitCode == 0 and r.stdout:gsub("%s+$", "") or "No devices found" end)
+  run({ "bluetoothctl", "devices" }, function(r)
+    bluetoothDevices = r.exitCode == 0 and r.stdout:gsub("%s+$", "") or "No devices found"
+  end)
 end
-function setSSID(v) ssid = v end
-function setPassword(v) password = v end
-function setDeviceAddress(v) deviceAddress = v end
+
+function setSSID(value) ssid = value end
+function setPassword(value) password = value end
+function setDeviceAddress(value) deviceAddress = value end
+
 function connectWifi()
   if ssid == "" then return end
   local args = { "nmcli", "device", "wifi", "connect", ssid }
-  if password ~= "" then table.insert(args, "password"); table.insert(args, password) end
-  run(args, function(r) wifiStatus = r.exitCode == 0 and "Connected" or "Connection failed"; if r.exitCode == 0 then password = "" end end)
+  if password ~= "" then
+    table.insert(args, "password")
+    table.insert(args, password)
+  end
+  run(args, function(r)
+    wifiStatus = r.exitCode == 0 and "Connected" or "Connection failed"
+    if r.exitCode == 0 then password = "" end
+  end)
 end
-function connectBluetooth() if deviceAddress ~= "" then run({ "bluetoothctl", "connect", deviceAddress }, function(r) bluetoothStatus = r.exitCode == 0 and "Connected" or "Connection failed" end) end end
-function disconnectBluetooth() if deviceAddress ~= "" then run({ "bluetoothctl", "disconnect", deviceAddress }, function(r) bluetoothStatus = r.exitCode == 0 and "Disconnected" or "Disconnect failed" end) end end
-function setVolume(v)
-  local n = tonumber(v)
-  if n then volume = math.max(0, math.min(100, n)); run({ "wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", tostring(volume / 100) }, function() outputStatus = tostring(volume) .. "%" end) end
+
+function connectBluetooth()
+  if deviceAddress ~= "" then
+    run({ "bluetoothctl", "connect", deviceAddress }, function(r)
+      bluetoothStatus = r.exitCode == 0 and "Connected" or "Connection failed"
+    end)
+  end
 end
-function setBrightness(v)
-  local n = tonumber(v)
-  if n then brightness = math.max(0, math.min(100, n)); run({ "brightnessctl", "set", tostring(brightness) .. "%" }, function() end) end
+
+function disconnectBluetooth()
+  if deviceAddress ~= "" then
+    run({ "bluetoothctl", "disconnect", deviceAddress }, function(r)
+      bluetoothStatus = r.exitCode == 0 and "Disconnected" or "Disconnect failed"
+    end)
+  end
 end
-function setDnd(v)
-  local enabled = v == true or v == "true"
-  if enabled ~= dndOn then run({ "noctalia", "msg", "notification-dnd-toggle" }, function() dndOn = enabled end) end
+
+function setVolume(value)
+  local n = tonumber(value)
+  if n then
+    volume = math.max(0, math.min(100, n))
+    run({ "wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", tostring(volume / 100) }, function()
+      outputStatus = "Output volume"
+    end)
+  end
 end
-function setSaver() run({ "powerprofilesctl", "set", "power-saver" }, function() powerProfile = "power-saver" end) end
-function setBalanced() run({ "powerprofilesctl", "set", "balanced" }, function() powerProfile = "balanced" end) end
-function clearActive() run({ "noctalia", "msg", "notification-clear-active" }) end
-function clearHistory() run({ "noctalia", "msg", "notification-clear-history" }) end
+
+function setBrightness(value)
+  local n = tonumber(value)
+  if n then
+    brightness = math.max(0, math.min(100, n))
+    run({ "brightnessctl", "set", tostring(brightness) .. "%" })
+  end
+end
+
+function setDnd(value)
+  local enabled = value == true or value == "true"
+  if enabled ~= dndOn then
+    run({ "noctalia", "msg", "notification-dnd-toggle" }, function()
+      dndOn = enabled
+    end)
+  end
+end
+
+function setSaver()
+  run({ "powerprofilesctl", "set", "power-saver" }, function()
+    powerProfile = "power-saver"
+  end)
+end
+
+function setBalanced()
+  run({ "powerprofilesctl", "set", "balanced" }, function()
+    powerProfile = "balanced"
+  end)
+end
+
+function clearActive()
+  run({ "noctalia", "msg", "notification-clear-active" })
+end
+
+function mediaPlayPause()
+  run({ "playerctl", "play-pause" })
+end
+
+function mediaPrevious()
+  run({ "playerctl", "previous" })
+end
+
+function mediaNext()
+  run({ "playerctl", "next" })
+end
 
 noctalia.setUpdateInterval(1000)
 render()
