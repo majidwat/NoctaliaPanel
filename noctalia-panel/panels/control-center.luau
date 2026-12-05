@@ -7,6 +7,9 @@ local brightnessStatus = "Reading brightness…"
 local dndStatus = "Checking Do Not Disturb…"
 local ssid = ""
 local password = ""
+local networks = "Use Scan Wi-Fi to find nearby networks."
+local bluetoothDevices = "Use Scan Bluetooth to list paired devices."
+local deviceAddress = ""
 local monthOffset = 0
 
 local function run(argv, callback)
@@ -70,6 +73,15 @@ function render()
         ui.input({ value = ssid, placeholder = "Wi-Fi network name", onChange = "setSSID" }),
         ui.input({ value = password, placeholder = "Wi-Fi password", password = true, onChange = "setPassword" }),
         ui.button({ text = "Connect to Wi-Fi", variant = "primary", onClick = "connectWifi" }),
+        ui.label({ text = networks, color = "secondary", fontSize = 11 }),
+        ui.separator({}),
+        ui.label({ text = "Bluetooth devices", fontWeight = "bold" }),
+        ui.label({ text = bluetoothDevices, color = "secondary", fontSize = 11 }),
+        ui.input({ value = deviceAddress, placeholder = "Device address", onChange = "setDeviceAddress" }),
+        ui.row({ gap = 8 }, {
+          ui.button({ text = "Connect device", onClick = "connectBluetooth" }),
+          ui.button({ text = "Disconnect", onClick = "disconnectBluetooth" }),
+        }),
       }),
       section("Sound", outputStatus, {
         ui.row({ gap = 8 }, {
@@ -156,17 +168,30 @@ function toggleBluetooth()
   run({ "bluetoothctl", "power", powered and "off" or "on" }, function() refreshAll() end)
 end
 function scanWifi()
-  run({ "nmcli", "device", "wifi", "rescan" }, function(r)
-    wifiStatus = r.exitCode == 0 and "Scan started" or "Wi-Fi scan failed"
+  run({ "nmcli", "-t", "-f", "IN-USE,SSID,SECURITY,SIGNAL", "device", "wifi", "list", "--rescan", "yes" }, function(r)
+    networks = r.exitCode == 0 and (r.stdout:gsub("%s+$", "") ~= "" and r.stdout:gsub("%s+$", "") or "No networks found.") or "Wi-Fi scan failed"
   end)
 end
 function scanBluetooth()
-  run({ "bluetoothctl", "scan", "on" }, function(r)
-    bluetoothStatus = r.exitCode == 0 and "Scanning…" or "Bluetooth scan failed"
+  run({ "bluetoothctl", "devices" }, function(r)
+    bluetoothDevices = r.exitCode == 0 and (r.stdout:gsub("%s+$", "") ~= "" and r.stdout:gsub("%s+$", "") or "No paired devices.") or "Could not list devices"
   end)
 end
 function setSSID(value) ssid = value end
 function setPassword(value) password = value end
+function setDeviceAddress(value) deviceAddress = value end
+function connectBluetooth()
+  if deviceAddress == "" then bluetoothStatus = "Enter a device address"; render(); return end
+  run({ "bluetoothctl", "connect", deviceAddress }, function(r)
+    bluetoothStatus = r.exitCode == 0 and "Device connected" or "Connection failed"
+  end)
+end
+function disconnectBluetooth()
+  if deviceAddress == "" then bluetoothStatus = "Enter a device address"; render(); return end
+  run({ "bluetoothctl", "disconnect", deviceAddress }, function(r)
+    bluetoothStatus = r.exitCode == 0 and "Device disconnected" or "Disconnect failed"
+  end)
+end
 function connectWifi()
   if ssid == "" then wifiStatus = "Enter a network name"; render(); return end
   local args = { "nmcli", "device", "wifi", "connect", ssid }
