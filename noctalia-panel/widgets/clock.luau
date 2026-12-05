@@ -20,4 +20,4 @@ function onClick()
   noctalia.togglePanel("majidwat/noctalia-panel:calendar")
 end
 
-noctalia.setUpdateInterval(1000)
+noctalia.setUpdateInterval(noctalia.getConfig("show_seconds") == true and 1000 or 60000)
