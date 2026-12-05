@@ -5,6 +5,7 @@ local bluetoothStatus = "Checking…"
 local wifiNetworks = {}
 local bluetoothDevices = {}
 local selectedSSID = ""
+local activeConnection = ""
 local selectedAddress = ""
 local password = ""
 local passwordRevision = 0
@@ -236,12 +237,28 @@ function refreshStatus()
     wifiStatus = wifiOn and "Enabled" or "Off"
   end)
 
-  run({ "nmcli", "-t", "-f", "ACTIVE,SSID", "connection", "show", "--active" }, function(result)
+  run({ "nmcli", "-t", "-f", "IN-USE,SSID", "device", "wifi", "list" }, function(result)
     if result.exitCode == 0 then
-      local activeSSID = result.stdout:match("yes:([^\n]+)")
-      if activeSSID and activeSSID ~= "" then
-        selectedSSID = activeSSID
-        wifiStatus = activeSSID
+      for line in result.stdout:gmatch("[^\n]+") do
+        local fields = splitNmcliRow(line)
+        if fields[1] == "*" and fields[2] and fields[2] ~= "" then
+          selectedSSID = fields[2]
+          wifiStatus = fields[2]
+          break
+        end
+      end
+    end
+  end)
+
+  run({ "nmcli", "-t", "-f", "NAME,TYPE,DEVICE", "connection", "show", "--active" }, function(result)
+    activeConnection = ""
+    if result.exitCode == 0 then
+      for line in result.stdout:gmatch("[^\n]+") do
+        local fields = splitNmcliRow(line)
+        if fields[2] == "802-11-wireless" then
+          activeConnection = fields[1] or ""
+          break
+        end
       end
     end
   end)
@@ -316,6 +333,7 @@ function connectWifi()
       wifiStatus = "Connected to " .. selectedSSID
       password = ""
       passwordRevision = passwordRevision + 1
+      refreshStatus()
     else
       wifiStatus = "Connection failed"
       noctalia.notifyError("Wi-Fi connection failed", result.stderr)
@@ -324,13 +342,16 @@ function connectWifi()
 end
 
 function disconnectWifi()
-  if selectedSSID == "" then
-    noctalia.notifyError("Wi-Fi", "Select the active network first.")
+  if activeConnection == "" then
+    noctalia.notifyError("Wi-Fi", "No active Wi-Fi connection was found.")
     return
   end
-  run({ "nmcli", "connection", "down", "id", selectedSSID }, function(result)
+  run({ "nmcli", "connection", "down", "id", activeConnection }, function(result)
     wifiStatus = result.exitCode == 0 and "Disconnected" or "Disconnect failed"
-    if result.exitCode ~= 0 then
+    if result.exitCode == 0 then
+      activeConnection = ""
+      refreshStatus()
+    else
       noctalia.notifyError("Wi-Fi disconnect failed", result.stderr)
     end
   end)
