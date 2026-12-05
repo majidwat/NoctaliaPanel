@@ -1,6 +1,6 @@
 id = "majidwat/noctalia-panel"
 name = "NoctaliaPanel"
-version = "0.1.0"
+version = "0.1.1"
 plugin_api = 56
 author = "majidwat"
 license = "MIT"
@@ -11,9 +11,9 @@ description = "Independent popups anchored to their own Noctalia bar widgets."
 id = "wifi"
 entry = "widgets/wifi.luau"
   [widget.actions]
-  left = "panel-toggle majidwat/noctalia-panel:wifi"
+  left = "panel-toggle majidwat/noctalia-panel:wifi-panel"
 [[panel]]
-id = "wifi"
+id = "wifi-panel"
 entry = "panels/wifi.luau"
 width = 390
 height = 520
@@ -26,9 +26,9 @@ layer = "follow"
 id = "bluetooth"
 entry = "widgets/bluetooth.luau"
   [widget.actions]
-  left = "panel-toggle majidwat/noctalia-panel:bluetooth"
+  left = "panel-toggle majidwat/noctalia-panel:bluetooth-panel"
 [[panel]]
-id = "bluetooth"
+id = "bluetooth-panel"
 entry = "panels/bluetooth.luau"
 width = 390
 height = 480
@@ -41,9 +41,9 @@ layer = "follow"
 id = "audio"
 entry = "widgets/audio.luau"
   [widget.actions]
-  left = "panel-toggle majidwat/noctalia-panel:audio"
+  left = "panel-toggle majidwat/noctalia-panel:audio-panel"
 [[panel]]
-id = "audio"
+id = "audio-panel"
 entry = "panels/audio.luau"
 width = 360
 height = 360
@@ -56,9 +56,9 @@ layer = "follow"
 id = "battery"
 entry = "widgets/battery.luau"
   [widget.actions]
-  left = "panel-toggle majidwat/noctalia-panel:battery"
+  left = "panel-toggle majidwat/noctalia-panel:battery-panel"
 [[panel]]
-id = "battery"
+id = "battery-panel"
 entry = "panels/battery.luau"
 width = 360
 height = 390
@@ -71,9 +71,9 @@ layer = "follow"
 id = "brightness"
 entry = "widgets/brightness.luau"
   [widget.actions]
-  left = "panel-toggle majidwat/noctalia-panel:brightness"
+  left = "panel-toggle majidwat/noctalia-panel:brightness-panel"
 [[panel]]
-id = "brightness"
+id = "brightness-panel"
 entry = "panels/brightness.luau"
 width = 340
 height = 280
@@ -86,9 +86,9 @@ layer = "follow"
 id = "clock"
 entry = "widgets/clock.luau"
   [widget.actions]
-  left = "panel-toggle majidwat/noctalia-panel:clock"
+  left = "panel-toggle majidwat/noctalia-panel:clock-panel"
 [[panel]]
-id = "clock"
+id = "clock-panel"
 entry = "panels/clock.luau"
 width = 360
 height = 430
@@ -101,9 +101,9 @@ layer = "follow"
 id = "notifications"
 entry = "widgets/notifications.luau"
   [widget.actions]
-  left = "panel-toggle majidwat/noctalia-panel:notifications"
+  left = "panel-toggle majidwat/noctalia-panel:notifications-panel"
 [[panel]]
-id = "notifications"
+id = "notifications-panel"
 entry = "panels/notifications.luau"
 width = 360
 height = 300
