@@ -1,9 +1,2 @@
-local PANEL_ID = "majidwat/noctalia-panel:battery"
-function update()
-  barWidget.setGlyph("battery")
-  barWidget.setText("Battery")
-  barWidget.setTooltip("Open battery and power controls")
-end
-function onClick()
-  noctalia.togglePanel(PANEL_ID)
-end
+function update() barWidget.setGlyph("battery"); barWidget.setText("Battery"); barWidget.setTooltip("Open Control Center") end
+function onClick() noctalia.togglePanel("majidwat/noctalia-panel:control-center") end
