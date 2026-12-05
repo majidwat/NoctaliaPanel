@@ -35,19 +35,36 @@ function render()
     day = 0,
     hour = 12,
   })))
+  local weekStart = noctalia.getConfig("week_start") or "monday"
   local startWeekday = tonumber(os.date("%w", first))
+  if weekStart == "monday" then
+    startWeekday = (startWeekday + 6) % 7
+  end
+  local weekdays = weekStart == "monday"
+    and { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" }
+    or { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" }
+  local clockFormat = noctalia.getConfig("clock_format") or "24h"
+  local showSeconds = noctalia.getConfig("show_seconds") == true
+  local timePattern
+  if clockFormat == "12h" then
+    timePattern = showSeconds and "%I:%M:%S %p" or "%I:%M %p"
+  else
+    timePattern = showSeconds and "%H:%M:%S" or "%H:%M"
+  end
   local today = monthOffset == 0 and now.day or -1
   local rows = {}
 
-  table.insert(rows, ui.row({ gap = 3 }, {
-    ui.label({ text = "Sun", fontSize = 10, color = "secondary", width = 34, textAlign = "center" }),
-    ui.label({ text = "Mon", fontSize = 10, color = "secondary", width = 34, textAlign = "center" }),
-    ui.label({ text = "Tue", fontSize = 10, color = "secondary", width = 34, textAlign = "center" }),
-    ui.label({ text = "Wed", fontSize = 10, color = "secondary", width = 34, textAlign = "center" }),
-    ui.label({ text = "Thu", fontSize = 10, color = "secondary", width = 34, textAlign = "center" }),
-    ui.label({ text = "Fri", fontSize = 10, color = "secondary", width = 34, textAlign = "center" }),
-    ui.label({ text = "Sat", fontSize = 10, color = "secondary", width = 34, textAlign = "center" }),
-  }))
+  local weekdayCells = {}
+  for _, weekdayName in ipairs(weekdays) do
+    table.insert(weekdayCells, ui.label({
+      text = weekdayName,
+      fontSize = 10,
+      color = "secondary",
+      width = 34,
+      textAlign = "center",
+    }))
+  end
+  table.insert(rows, ui.row({ gap = 3 }, weekdayCells))
 
   local day = 1
   for week = 1, 6 do
@@ -70,10 +87,13 @@ function render()
   panel.render(ui.column({ gap = 12, padding = 16 }, {
     ui.row({ align = "center", justify = "space_between" }, {
       ui.column({ gap = 2 }, {
-        ui.label({ text = os.date("%H:%M"), fontSize = 30, fontWeight = "bold" }),
+        ui.label({ text = os.date(timePattern), fontSize = 30, fontWeight = "bold" }),
         ui.label({ text = os.date("%A, %d %B %Y"), fontSize = 11, color = "secondary" }),
       }),
-      ui.glyph({ name = "calendar-days", size = 28, color = "secondary" }),
+      ui.row({ align = "center", gap = 5 }, {
+        ui.glyph({ name = "calendar-days", size = 26, color = "secondary" }),
+        ui.button({ glyph = "settings", variant = "ghost", tooltip = "Plugin settings", onClick = "openPluginSettings" }),
+      }),
     }),
     ui.row({ align = "center", justify = "space_between" }, {
       ui.label({ text = monthName, fontSize = 15, fontWeight = "bold" }),
@@ -94,6 +114,10 @@ end
 function nextMonth()
   monthOffset = monthOffset + 1
   render()
+end
+
+function openPluginSettings()
+  noctalia.openSettings()
 end
 
 function onOpen()
