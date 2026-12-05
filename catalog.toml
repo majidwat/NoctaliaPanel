@@ -1,12 +1,12 @@
 [[plugin]]
 id = "majidwat/noctalia-panel"
 name = "NoctaliaPanel"
-version = "0.3.1"
+version = "0.4.0"
 author = "majidwat"
 license = "MIT"
 icon = "layout-dashboard"
-description = "Redesigned macOS-inspired Control Center with readable connectivity controls, focus, battery, power, display, sound, optional media controls, and a separate calendar panel."
+description = "Independent Control Center, dedicated Wi-Fi and Bluetooth settings, configurable clock, and calendar panels."
 deprecated = false
 plugin_api = 56
-tags = ["panel", "wifi", "bluetooth", "audio", "battery", "clock", "notifications"]
+tags = ["panel", "wifi", "bluetooth", "network", "settings", "audio", "battery", "clock", "notifications"]
 dependencies = ["NetworkManager (nmcli)", "bluez (bluetoothctl)", "wireplumber (wpctl)", "upower", "brightnessctl", "power-profiles-daemon (powerprofilesctl)"]
