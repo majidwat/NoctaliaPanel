@@ -1,0 +1,92 @@
+id = "majidwat/noctalia-panel"
+name = "NoctaliaPanel"
+version = "0.1.0"
+plugin_api = 56
+author = "majidwat"
+license = "MIT"
+icon = "layout-dashboard"
+description = "Independent popups anchored to their own Noctalia bar widgets."
+
+[[widget]]
+id = "wifi"
+entry = "widgets/wifi.luau"
+  [widget.actions]
+  left = "panel-toggle majidwat/noctalia-panel:wifi"
+[[panel]]
+id = "wifi"
+entry = "panels/wifi.luau"
+width = 390
+height = 520
+layer = "follow"
+
+[[widget]]
+id = "bluetooth"
+entry = "widgets/bluetooth.luau"
+  [widget.actions]
+  left = "panel-toggle majidwat/noctalia-panel:bluetooth"
+[[panel]]
+id = "bluetooth"
+entry = "panels/bluetooth.luau"
+width = 390
+height = 480
+layer = "follow"
+
+[[widget]]
+id = "audio"
+entry = "widgets/audio.luau"
+  [widget.actions]
+  left = "panel-toggle majidwat/noctalia-panel:audio"
+[[panel]]
+id = "audio"
+entry = "panels/audio.luau"
+width = 360
+height = 360
+layer = "follow"
+
+[[widget]]
+id = "battery"
+entry = "widgets/battery.luau"
+  [widget.actions]
+  left = "panel-toggle majidwat/noctalia-panel:battery"
+[[panel]]
+id = "battery"
+entry = "panels/battery.luau"
+width = 360
+height = 390
+layer = "follow"
+
+[[widget]]
+id = "brightness"
+entry = "widgets/brightness.luau"
+  [widget.actions]
+  left = "panel-toggle majidwat/noctalia-panel:brightness"
+[[panel]]
+id = "brightness"
+entry = "panels/brightness.luau"
+width = 340
+height = 280
+layer = "follow"
+
+[[widget]]
+id = "clock"
+entry = "widgets/clock.luau"
+  [widget.actions]
+  left = "panel-toggle majidwat/noctalia-panel:clock"
+[[panel]]
+id = "clock"
+entry = "panels/clock.luau"
+width = 360
+height = 430
+layer = "follow"
+
+[[widget]]
+id = "notifications"
+entry = "widgets/notifications.luau"
+  [widget.actions]
+  left = "panel-toggle majidwat/noctalia-panel:notifications"
+[[panel]]
+id = "notifications"
+entry = "panels/notifications.luau"
+width = 360
+height = 300
+layer = "follow"

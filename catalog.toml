@@ -1,0 +1,12 @@
+[[plugin]]
+id = "majidwat/noctalia-panel"
+name = "NoctaliaPanel"
+version = "0.1.0"
+author = "majidwat"
+license = "MIT"
+icon = "layout-dashboard"
+description = "Independent, widget-anchored popups for Wi-Fi, Bluetooth, audio, battery, brightness, clock, and notifications."
+deprecated = false
+plugin_api = 56
+tags = ["panel", "wifi", "bluetooth", "audio", "battery", "clock", "notifications"]
+dependencies = ["NetworkManager (nmcli)", "bluez (bluetoothctl)", "wireplumber (wpctl)", "upower", "brightnessctl", "power-profiles-daemon (powerprofilesctl)"]
