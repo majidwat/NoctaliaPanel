@@ -4,17 +4,15 @@ Independent, widget-anchored popups for Noctalia Shell v5.6.0.
 
 ## Included popups
 
-| Bar widget | Popup features | System integration |
+| Existing bar widget | Independent popup | System integration |
 |---|---|---|
-| Network | Wi-Fi radio, scan nearby networks, select SSID, connect, disconnect, forget saved profile | NetworkManager / nmcli |
-| Bluetooth | Adapter power, discovery, select device, pair, trust, connect, disconnect, forget | BlueZ / bluetoothctl |
-| Volume | Select output and input devices, independent output/microphone volume and mute | PipeWire / WirePlumber / pactl / wpctl |
+| Network | Wi-Fi radio state, nearby networks, connect by SSID/password | NetworkManager / nmcli |
+| Bluetooth | Power, discovery, connect/disconnect by MAC address | BlueZ / bluetoothctl |
+| Volume | Output and microphone volume/mute | PipeWire / WirePlumber / wpctl |
 | Battery | Charge, state, time remaining, power profile | UPower / power-profiles-daemon |
 | Brightness | Current level and adjustment | brightnessctl |
-| Clock | Live clock, 12/24-hour format, seconds, date format, week start, timezone, navigable month view | Noctalia time API |
+| Clock | Live clock and navigable monthly calendar | Luau date/time |
 | Notifications | DND status, toggle, clear active, clear history | Noctalia IPC |
-
-Clock preferences are stored in the plugin's own persistent data directory. They survive panel closure, shell restarts, and plugin updates. Noctalia configuration and source files are not modified.
 
 Each plugin panel is independent. Clicking one of these widgets does not open the built-in Control Center.
 
@@ -36,14 +34,20 @@ noctalia msg plugins list
 
 Then keep the built-in bar widgets and merge the contents of [examples/builtin-widget-actions.toml](../examples/builtin-widget-actions.toml) into your Noctalia config. This changes only their left-click actions; their native status display remains intact.
 
-All plugin panels declare floating placement and open-near-click defaults in plugin.toml.
+All seven plugin panels already declare these defaults in plugin.toml:
+- Placement: Floating
+- Position: Auto
+- Open near clicked widget: Enabled
+- Layer: Follow
+
+No manual placement changes should be necessary unless you have overridden the plugin's panel settings before.
 
 ## System dependencies
 
 Install only the integrations you plan to use:
 
 ~~~sh
-sudo pacman -S networkmanager bluez bluez-utils wireplumber pipewire-pulse upower brightnessctl power-profiles-daemon
+sudo pacman -S networkmanager bluez bluez-utils wireplumber upower brightnessctl power-profiles-daemon
 ~~~
 
 Check current services before enabling anything:
@@ -56,25 +60,23 @@ systemctl --user is-active wireplumber
 
 Do not replace a working audio stack or blindly enable services.
 
-## Behavior and limitations
+## Important limitations
 
-- Wi-Fi scanning and connection require NetworkManager and a working NetworkManager service. SSIDs and passwords are passed as argv values, not interpolated into shell commands.
-- Bluetooth discovery and pairing require BlueZ, a powered adapter, and permission to use the adapter. Some devices require user confirmation or a PIN/passkey in the system Bluetooth agent.
-- Audio controls use PipeWire's PulseAudio compatibility interface for device enumeration/selection and WirePlumber's `wpctl` for volume and mute.
+- Wi-Fi scanning/connection requires NetworkManager and a working NetworkManager service. SSIDs and passwords are passed as argv values, not interpolated into shell commands.
+- Bluetooth discovery and connection require BlueZ and a powered adapter.
+- Audio controls use the default PipeWire sink/source. Device selection is not included.
 - Brightness control requires a supported backlight device and permissions for brightnessctl.
-- The clock timezone selector offers system local time, Europe/Paris, UTC, and Asia/Tehran. Calendar event synchronization is not part of this popup.
-- Notification history is not exposed as a list through the Noctalia v5.6.0 Plugin API. The popup can toggle DND and clear notifications, but cannot render the notification history list itself.
+- Notification history is not exposed as a list through the Noctalia v5.6.0 Plugin API. This popup can read DND status, toggle DND, clear active notifications, and clear history, but cannot render the notification history list itself.
+- The clock popup includes a navigable monthly calendar but does not claim calendar-provider/event sync.
 
 ## Development
 
 ~~~text
 noctalia-panel/
-  lib/
-    preferences.luau
   plugin.toml
   widgets/
   panels/
   translations/
 ~~~
 
-Luau scripts hot-reload after edits. Manifest changes require a plugin refresh.
+Luau scripts hot-reload after edits. Manifest changes require a config reload or plugin refresh.

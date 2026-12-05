@@ -1,11 +1,11 @@
 id = "majidwat/noctalia-panel"
 name = "NoctaliaPanel"
-version = "0.3.0"
+version = "0.2.5"
 plugin_api = 56
 author = "majidwat"
 license = "MIT"
 icon = "layout-dashboard"
-description = "Independent Control Center panels with Wi-Fi, Bluetooth, audio device controls, and a configurable persistent clock and calendar."
+description = "A redesigned macOS-inspired Control Center with readable connectivity controls, focus, battery, power, display, sound, and a separate calendar panel."
 
 [[widget]]
 id = "wifi"
@@ -64,8 +64,7 @@ layer = "follow"
 id = "calendar"
 entry = "panels/calendar.luau"
 width = 340
-height = "content"
-max_height = 620
+height = 430
 placement = "floating"
 position = "auto"
 open_near_click = true
