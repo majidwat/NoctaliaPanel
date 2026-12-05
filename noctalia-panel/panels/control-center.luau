@@ -166,7 +166,7 @@ local function sliderCard(title, leftGlyph, rightGlyph, value, onChange, subtitl
 end
 
 local function mediaCard()
-  if not hasPlayerctl or (mediaTitle == "" and mediaArtist == "") then return nil end
+  if noctalia.getConfig("show_media_controls") == false or not hasPlayerctl or (mediaTitle == "" and mediaArtist == "") then return nil end
   return card({
     ui.row({ align = "center", gap = 10 }, {
       iconBadge("music", true),
@@ -192,6 +192,13 @@ function render()
     ui.column({ gap = 10, flexGrow = 1 }, { focusCard() }),
   })
   local content = {
+    ui.row({ align = "center", justify = "space_between" }, {
+      ui.column({ gap = 2 }, {
+        ui.label({ text = "Control Center", fontSize = 17, fontWeight = "bold" }),
+        ui.label({ text = "System controls and status", fontSize = 10, color = "secondary" }),
+      }),
+      ui.button({ glyph = "settings", text = "Settings", variant = "ghost", controlSize = "sm", onClick = "openPluginSettings" }),
+    }),
     topGrid,
     statusCards(),
     sliderCard("Display", "sun-dim", "sun", brightness, "setBrightness", "Brightness"),
@@ -270,6 +277,10 @@ function refreshAll()
       end
     end)
   end
+end
+
+function openPluginSettings()
+  noctalia.openSettings()
 end
 
 function onOpen()
