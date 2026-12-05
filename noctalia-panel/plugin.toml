@@ -1,11 +1,47 @@
 id = "majidwat/noctalia-panel"
 name = "NoctaliaPanel"
-version = "0.3.1"
+version = "0.4.0"
 plugin_api = 56
 author = "majidwat"
 license = "MIT"
 icon = "layout-dashboard"
-description = "A redesigned macOS-inspired Control Center with readable connectivity controls, focus, battery, power, display, sound, and a separate calendar panel."
+description = "Independent Control Center, dedicated connection settings, configurable clock, and calendar panels."
+
+[[setting]]
+key = "clock_format"
+type = "select"
+label_key = "settings.clock_format.label"
+description_key = "settings.clock_format.description"
+default = "24h"
+options = [
+  { value = "24h", label_key = "settings.clock_format.24h" },
+  { value = "12h", label_key = "settings.clock_format.12h" },
+]
+
+[[setting]]
+key = "show_seconds"
+type = "bool"
+label_key = "settings.show_seconds.label"
+description_key = "settings.show_seconds.description"
+default = false
+
+[[setting]]
+key = "week_start"
+type = "select"
+label_key = "settings.week_start.label"
+description_key = "settings.week_start.description"
+default = "monday"
+options = [
+  { value = "monday", label_key = "settings.week_start.monday" },
+  { value = "sunday", label_key = "settings.week_start.sunday" },
+]
+
+[[setting]]
+key = "show_media_controls"
+type = "bool"
+label_key = "settings.show_media_controls.label"
+description_key = "settings.show_media_controls.description"
+default = true
 
 [[widget]]
 id = "wifi"
@@ -18,6 +54,12 @@ id = "bluetooth"
 entry = "widgets/bluetooth.luau"
   [widget.actions]
   left = "panel-toggle majidwat/noctalia-panel:control-center"
+
+[[widget]]
+id = "connection-settings"
+entry = "widgets/connection-settings.luau"
+  [widget.actions]
+  left = "panel-toggle majidwat/noctalia-panel:connection-settings"
 
 [[widget]]
 id = "audio"
@@ -53,6 +95,17 @@ entry = "widgets/notifications.luau"
 id = "control-center"
 entry = "panels/control-center.luau"
 width = 430
+height = "content"
+max_height = 620
+placement = "floating"
+position = "auto"
+open_near_click = true
+layer = "follow"
+
+[[panel]]
+id = "connection-settings"
+entry = "panels/connection-settings.luau"
+width = 390
 height = "content"
 max_height = 620
 placement = "floating"
