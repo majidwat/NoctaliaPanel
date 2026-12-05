@@ -238,7 +238,7 @@ function refreshStatus()
 
   run({ "nmcli", "-t", "-f", "ACTIVE,SSID", "connection", "show", "--active" }, function(result)
     if result.exitCode == 0 then
-      local activeSSID = result.stdout:match("yes:([^\\n]+)")
+      local activeSSID = result.stdout:match("yes:([^\n]+)")
       if activeSSID and activeSSID ~= "" then
         selectedSSID = activeSSID
         wifiStatus = activeSSID
