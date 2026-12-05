@@ -129,6 +129,7 @@ local function connectivityCard()
           text = device.name .. " · " .. device.address,
           variant = selectedBluetoothAddress == device.address and "primary" or "ghost",
           controlSize = "sm",
+          width = 160,
           contentAlign = "start",
           onClick = function() selectBluetoothDevice(device.address) end,
         }))
@@ -220,18 +221,18 @@ local function audioCard()
     ui.select({ options = #sinkNames > 0 and sinkNames or { "No output devices" }, selectedIndex = sinkIndex, enabled = #sinkNames > 0, controlSize = "sm", onChange = "setOutputDevice" }),
     ui.row({ align = "center", gap = 8 }, {
       ui.glyph({ name = "volume-2", size = 17, color = "secondary" }),
-      ui.slider({ min = 0, max = 100, step = 1, value = volume, flexGrow = 1, onChange = "setVolume" }),
+      ui.slider({ min = 0, max = 100, step = 1, value = volume, flexGrow = 1, enabled = #audioSinks > 0, onChange = "setVolume" }),
       ui.label({ text = tostring(volume) .. "%", fontSize = 10, color = "secondary" }),
-      ui.button({ glyph = outputMuted and "volume-x" or "volume-1", variant = outputMuted and "primary" or "ghost", controlSize = "sm", tooltip = "Toggle output mute", onClick = "toggleOutputMute" }),
+      ui.button({ glyph = outputMuted and "volume-x" or "volume-1", variant = outputMuted and "primary" or "ghost", controlSize = "sm", tooltip = "Toggle output mute", enabled = #audioSinks > 0, onClick = "toggleOutputMute" }),
     }),
     ui.separator({ color = "outline_variant/0.45" }),
     ui.label({ text = "Input device", fontSize = 10, color = "secondary" }),
     ui.select({ options = #sourceNames > 0 and sourceNames or { "No input devices" }, selectedIndex = sourceIndex, enabled = #sourceNames > 0, controlSize = "sm", onChange = "setInputDevice" }),
     ui.row({ align = "center", gap = 8 }, {
       ui.glyph({ name = "mic", size = 17, color = "secondary" }),
-      ui.slider({ min = 0, max = 100, step = 1, value = micVolume, flexGrow = 1, onChange = "setMicVolume" }),
+      ui.slider({ min = 0, max = 100, step = 1, value = micVolume, flexGrow = 1, enabled = #audioSources > 0, onChange = "setMicVolume" }),
       ui.label({ text = tostring(micVolume) .. "%", fontSize = 10, color = "secondary" }),
-      ui.button({ glyph = micMuted and "mic-off" or "mic", variant = micMuted and "primary" or "ghost", controlSize = "sm", tooltip = "Toggle microphone mute", onClick = "toggleMicMute" }),
+      ui.button({ glyph = micMuted and "mic-off" or "mic", variant = micMuted and "primary" or "ghost", controlSize = "sm", tooltip = "Toggle microphone mute", enabled = #audioSources > 0, onClick = "toggleMicMute" }),
     }),
     ui.label({ text = outputStatus .. " · " .. micStatus, fontSize = 9, color = "secondary", maxLines = 1 }),
   })
@@ -494,6 +495,8 @@ function parseWifiNetworks(output)
 end
 
 function scanWifi()
+  wifiStatus = "Scanning…"
+  render()
   run({ "nmcli", "-t", "-f", "IN-USE,SSID,SECURITY,SIGNAL", "device", "wifi", "list", "--rescan", "yes" }, function(r)
     if r.exitCode == 0 then
       parseWifiNetworks(r.stdout)
@@ -551,6 +554,8 @@ function connectWifi()
 end
 
 function scanBluetooth()
+  bluetoothStatus = "Scanning…"
+  render()
   run({ "bluetoothctl", "--timeout", "8", "scan", "on" }, function()
     run({ "bluetoothctl", "devices" }, function(r)
       bluetoothDeviceList = {}
@@ -563,6 +568,7 @@ function scanBluetooth()
         end
       end
       bluetoothStatus = #bluetoothDeviceList > 0 and (#bluetoothDeviceList .. " devices found") or "No devices discovered"
+      run({ "bluetoothctl", "scan", "off" })
     end)
   end)
 end
