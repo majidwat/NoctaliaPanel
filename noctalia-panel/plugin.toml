@@ -1,112 +1,59 @@
 id = "majidwat/noctalia-panel"
 name = "NoctaliaPanel"
-version = "0.1.1"
+version = "0.2.0"
 plugin_api = 56
 author = "majidwat"
 license = "MIT"
 icon = "layout-dashboard"
-description = "Independent popups anchored to their own Noctalia bar widgets."
+description = "A unified macOS-inspired Control Center panel for Noctalia."
 
 [[widget]]
 id = "wifi"
 entry = "widgets/wifi.luau"
   [widget.actions]
-  left = "panel-toggle majidwat/noctalia-panel:wifi-panel"
-[[panel]]
-id = "wifi-panel"
-entry = "panels/wifi.luau"
-width = 390
-height = 520
-placement = "floating"
-position = "auto"
-open_near_click = true
-layer = "follow"
+  left = "panel-toggle majidwat/noctalia-panel:control-center"
 
 [[widget]]
 id = "bluetooth"
 entry = "widgets/bluetooth.luau"
   [widget.actions]
-  left = "panel-toggle majidwat/noctalia-panel:bluetooth-panel"
-[[panel]]
-id = "bluetooth-panel"
-entry = "panels/bluetooth.luau"
-width = 390
-height = 480
-placement = "floating"
-position = "auto"
-open_near_click = true
-layer = "follow"
+  left = "panel-toggle majidwat/noctalia-panel:control-center"
 
 [[widget]]
 id = "audio"
 entry = "widgets/audio.luau"
   [widget.actions]
-  left = "panel-toggle majidwat/noctalia-panel:audio-panel"
-[[panel]]
-id = "audio-panel"
-entry = "panels/audio.luau"
-width = 360
-height = 360
-placement = "floating"
-position = "auto"
-open_near_click = true
-layer = "follow"
+  left = "panel-toggle majidwat/noctalia-panel:control-center"
 
 [[widget]]
 id = "battery"
 entry = "widgets/battery.luau"
   [widget.actions]
-  left = "panel-toggle majidwat/noctalia-panel:battery-panel"
-[[panel]]
-id = "battery-panel"
-entry = "panels/battery.luau"
-width = 360
-height = 390
-placement = "floating"
-position = "auto"
-open_near_click = true
-layer = "follow"
+  left = "panel-toggle majidwat/noctalia-panel:control-center"
 
 [[widget]]
 id = "brightness"
 entry = "widgets/brightness.luau"
   [widget.actions]
-  left = "panel-toggle majidwat/noctalia-panel:brightness-panel"
-[[panel]]
-id = "brightness-panel"
-entry = "panels/brightness.luau"
-width = 340
-height = 280
-placement = "floating"
-position = "auto"
-open_near_click = true
-layer = "follow"
+  left = "panel-toggle majidwat/noctalia-panel:control-center"
 
 [[widget]]
 id = "clock"
 entry = "widgets/clock.luau"
   [widget.actions]
-  left = "panel-toggle majidwat/noctalia-panel:clock-panel"
-[[panel]]
-id = "clock-panel"
-entry = "panels/clock.luau"
-width = 360
-height = 430
-placement = "floating"
-position = "auto"
-open_near_click = true
-layer = "follow"
+  left = "panel-toggle majidwat/noctalia-panel:control-center"
 
 [[widget]]
 id = "notifications"
 entry = "widgets/notifications.luau"
   [widget.actions]
-  left = "panel-toggle majidwat/noctalia-panel:notifications-panel"
+  left = "panel-toggle majidwat/noctalia-panel:control-center"
+
 [[panel]]
-id = "notifications-panel"
-entry = "panels/notifications.luau"
-width = 360
-height = 300
+id = "control-center"
+entry = "panels/control-center.luau"
+width = 390
+height = 680
 placement = "floating"
 position = "auto"
 open_near_click = true
