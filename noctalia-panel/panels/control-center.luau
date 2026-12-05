@@ -281,14 +281,14 @@ local function mediaCard()
         ui.label({ text = mediaTitle ~= "" and mediaTitle or "Now Playing", fontSize = 12, fontWeight = "bold", maxLines = 1 }),
         ui.label({ text = mediaArtist, fontSize = 10, color = "secondary", maxLines = 1 }),
       }),
-      ui.button({ glyph = "skip-back", variant = "ghost", tooltip = "Previous", onClick = "mediaPrevious" }),
+      ui.button({ glyph = "player-skip-back", variant = "ghost", tooltip = "Previous", onClick = "mediaPrevious" }),
       ui.button({
         glyph = mediaStatus == "Playing" and "player-pause" or "player-play",
         variant = "ghost",
         tooltip = "Play / Pause",
         onClick = "mediaPlayPause",
       }),
-      ui.button({ glyph = "skip-forward", variant = "ghost", tooltip = "Next", onClick = "mediaNext" }),
+      ui.button({ glyph = "player-skip-forward", variant = "ghost", tooltip = "Next", onClick = "mediaNext" }),
     }),
   })
 end
