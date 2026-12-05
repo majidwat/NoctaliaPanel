@@ -14,7 +14,6 @@ local password = ""
 local networks = ""
 local deviceAddress = ""
 local bluetoothDevices = ""
-local monthOffset = 0
 
 local function run(argv, callback)
   if not noctalia.commandExists(argv[1]) then
@@ -57,9 +56,6 @@ local function readVolume()
 end
 
 function render()
-  local now = os.date("*t")
-  local first = os.time({ year = now.year, month = now.month + monthOffset, day = 1, hour = 12 })
-  local monthName = os.date("%B %Y", first)
   panel.render(ui.column({ gap = 9, padding = 12, flexGrow = 1 }, {
     ui.row({ align = "center", justify = "space_between" }, {
       ui.label({ text = "Control Center", fontSize = 18, fontWeight = "bold" }),
@@ -145,16 +141,6 @@ function render()
           ui.button({ text = "Clear history", variant = "ghost", controlSize = "sm", onClick = "clearHistory" }),
         }),
       }),
-      card({
-        ui.row({ align = "center", justify = "space_between" }, {
-          ui.label({ text = monthName, fontWeight = "bold", fontSize = 12 }),
-          ui.row({ gap = 4 }, {
-            ui.button({ text = "‹", variant = "ghost", controlSize = "sm", onClick = "previousMonth" }),
-            ui.button({ text = "›", variant = "ghost", controlSize = "sm", onClick = "nextMonth" }),
-          }),
-        }),
-        ui.label({ text = os.date("%A, %d %B %Y"), fontSize = 11, color = "secondary" }),
-      }),
     }),
   }))
 end
@@ -216,8 +202,6 @@ function setSaver() run({ "powerprofilesctl", "set", "power-saver" }, function()
 function setBalanced() run({ "powerprofilesctl", "set", "balanced" }, function() powerProfile = "balanced" end) end
 function clearActive() run({ "noctalia", "msg", "notification-clear-active" }) end
 function clearHistory() run({ "noctalia", "msg", "notification-clear-history" }) end
-function previousMonth() monthOffset = monthOffset - 1; render() end
-function nextMonth() monthOffset = monthOffset + 1; render() end
 
 noctalia.setUpdateInterval(1000)
 render()
