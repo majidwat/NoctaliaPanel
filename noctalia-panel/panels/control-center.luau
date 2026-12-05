@@ -561,20 +561,23 @@ end
 function scanBluetooth()
   bluetoothStatus = "Scanning…"
   render()
-  run({ "bluetoothctl", "--timeout", "8", "scan", "on" }, function()
-    run({ "bluetoothctl", "devices" }, function(r)
-      bluetoothDeviceList = {}
-      if r.exitCode == 0 then
-        for line in r.stdout:gmatch("[^\n]+") do
-          local address, name = line:match("^Device%s+([%x:]+)%s+(.+)$")
-          if address and name then
-            table.insert(bluetoothDeviceList, { address = address, name = name })
-          end
+  if not noctalia.commandExists("bluetoothctl") then
+    bluetoothStatus = "bluetoothctl unavailable"
+    render()
+    return
+  end
+  noctalia.runAsync("bluetoothctl scan on; sleep 6; bluetoothctl devices; bluetoothctl scan off", function(r)
+    bluetoothDeviceList = {}
+    if r.exitCode == 0 then
+      for line in r.stdout:gmatch("[^\n]+") do
+        local address, name = line:match("^Device%s+([%x:]+)%s+(.+)$")
+        if address and name then
+          table.insert(bluetoothDeviceList, { address = address, name = name })
         end
       end
-      bluetoothStatus = #bluetoothDeviceList > 0 and (#bluetoothDeviceList .. " devices found") or "No devices discovered"
-      run({ "bluetoothctl", "scan", "off" })
-    end)
+    end
+    bluetoothStatus = #bluetoothDeviceList > 0 and (#bluetoothDeviceList .. " devices found") or "No devices discovered"
+    render()
   end)
 end
 
