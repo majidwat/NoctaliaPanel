@@ -20,6 +20,7 @@ local defaultSink = ""
 local defaultSource = ""
 local wifiNetworks = {}
 local selectedWifiSSID = ""
+local splitNmcliRow
 local bluetoothDeviceList = {}
 local selectedBluetoothAddress = ""
 local ssid = ""
@@ -453,7 +454,7 @@ function setBluetooth(value)
   end)
 end
 
-local function splitNmcliRow(line)
+splitNmcliRow = function(line)
   local fields = {}
   local current = ""
   local index = 1
