@@ -1,6 +1,6 @@
 id = "majidwat/noctalia-panel"
 name = "NoctaliaPanel"
-version = "0.2.3"
+version = "0.2.4"
 plugin_api = 56
 author = "majidwat"
 license = "MIT"
@@ -52,8 +52,9 @@ entry = "widgets/notifications.luau"
 [[panel]]
 id = "control-center"
 entry = "panels/control-center.luau"
-width = 390
-height = "fill"
+width = 370
+height = "content"
+max_height = 560
 placement = "floating"
 position = "auto"
 open_near_click = true
