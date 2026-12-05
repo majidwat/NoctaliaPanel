@@ -5,7 +5,7 @@ plugin_api = 56
 author = "majidwat"
 license = "MIT"
 icon = "layout-dashboard"
-description = "A redesigned macOS-inspired Control Center with readable connectivity controls, focus, battery, power, display, sound, and a separate calendar panel."
+description = "Independent Control Center panels with Wi-Fi, Bluetooth, audio device controls, and a configurable persistent clock and calendar."
 
 [[widget]]
 id = "wifi"
