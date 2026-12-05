@@ -1,6 +1,6 @@
 id = "majidwat/noctalia-panel"
 name = "NoctaliaPanel"
-version = "0.2.2"
+version = "0.2.3"
 plugin_api = 56
 author = "majidwat"
 license = "MIT"
@@ -41,7 +41,7 @@ entry = "widgets/brightness.luau"
 id = "clock"
 entry = "widgets/clock.luau"
   [widget.actions]
-  left = "panel-toggle majidwat/noctalia-panel:control-center"
+  left = "panel-toggle majidwat/noctalia-panel:calendar"
 
 [[widget]]
 id = "notifications"
@@ -54,6 +54,16 @@ id = "control-center"
 entry = "panels/control-center.luau"
 width = 390
 height = "fill"
+placement = "floating"
+position = "auto"
+open_near_click = true
+layer = "follow"
+
+[[panel]]
+id = "calendar"
+entry = "panels/calendar.luau"
+width = 340
+height = 430
 placement = "floating"
 position = "auto"
 open_near_click = true
