@@ -1,6 +1,6 @@
 # NoctaliaPanel
 
-Independent, widget-anchored popups for Noctalia Shell v5.6.0.
+Independent, widget-anchored popups and configurable controls for Noctalia Shell v5.6.0.
 
 ## Included popups
 
@@ -11,7 +11,8 @@ Independent, widget-anchored popups for Noctalia Shell v5.6.0.
 | Volume | Output and microphone volume/mute | PipeWire / WirePlumber / wpctl |
 | Battery | Charge, state, time remaining, power profile | UPower / power-profiles-daemon |
 | Brightness | Current level and adjustment | brightnessctl |
-| Clock | Live clock and navigable monthly calendar | Luau date/time |
+| Clock | Configurable live clock and navigable monthly calendar | Luau date/time |
+| Connections | Dedicated Wi-Fi and Bluetooth settings panel | NetworkManager / BlueZ |
 | Notifications | DND status, toggle, clear active, clear history | Noctalia IPC |
 
 Each plugin panel is independent. Clicking one of these widgets does not open the built-in Control Center.
@@ -41,6 +42,26 @@ All seven plugin panels already declare these defaults in plugin.toml:
 - Layer: Follow
 
 No manual placement changes should be necessary unless you have overridden the plugin's panel settings before.
+
+## Settings
+
+NoctaliaPanel exposes native plugin settings in **Noctalia Settings → Plugins → NoctaliaPanel**. Open the plugin's gear button from the Control Center or calendar panel to jump directly to that page.
+
+Available preferences:
+- Clock format: 12-hour or 24-hour
+- Show seconds in the bar clock and calendar
+- First day of the calendar week: Monday or Sunday
+- Show or hide the media card in the Control Center
+
+Settings use the Noctalia plugin manifest schema and are stored by Noctalia. No separate settings file or manual JSON editing is required.
+
+## Connection settings icon
+
+Add **NoctaliaPanel → Connections** from the bar's Add Widget picker. Its network icon opens a dedicated Connection Settings panel with:
+- Wi-Fi radio toggle, network scan, network selection, password entry, connect, and disconnect
+- Bluetooth power toggle, active discovery, device selection, pair/trust, connect, and disconnect
+
+The icon is a separate widget entry and does not replace the built-in network or Bluetooth status widgets. You can place it wherever you want on the bar.
 
 ## System dependencies
 
