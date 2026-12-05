@@ -1,24 +1,24 @@
 # Keep the built-in Noctalia widgets and their live status icons.
-# These overrides only replace their left-click action with the matching
-# NoctaliaPanel popup. The panel opens beside the widget that was clicked.
+# These overrides only change their left-click actions to open valid
+# NoctaliaPanel panels. The popups open near the widget that was clicked.
 
 [widget.network.actions]
-left = "panel-toggle majidwat/noctalia-panel:wifi"
+left = "panel-toggle majidwat/noctalia-panel:connection-settings"
 
 [widget.bluetooth.actions]
-left = "panel-toggle majidwat/noctalia-panel:bluetooth"
+left = "panel-toggle majidwat/noctalia-panel:connection-settings"
 
 [widget.volume.actions]
-left = "panel-toggle majidwat/noctalia-panel:audio"
+left = "panel-toggle majidwat/noctalia-panel:control-center"
 
 [widget.battery.actions]
-left = "panel-toggle majidwat/noctalia-panel:battery"
+left = "panel-toggle majidwat/noctalia-panel:control-center"
 
 [widget.brightness.actions]
-left = "panel-toggle majidwat/noctalia-panel:brightness"
+left = "panel-toggle majidwat/noctalia-panel:control-center"
 
 [widget.clock.actions]
-left = "panel-toggle majidwat/noctalia-panel:clock"
+left = "panel-toggle majidwat/noctalia-panel:calendar"
 
 [widget.notifications.actions]
-left = "panel-toggle majidwat/noctalia-panel:notifications"
+left = "panel-toggle majidwat/noctalia-panel:control-center"
