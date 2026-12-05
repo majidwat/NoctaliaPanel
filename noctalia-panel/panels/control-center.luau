@@ -341,13 +341,17 @@ function refreshAll()
     wifiStatus = wifiOn and "Enabled" or "Off"
   end)
 
-  run({ "nmcli", "-t", "-f", "ACTIVE,SSID", "connection", "show", "--active" }, function(r)
+  run({ "nmcli", "-t", "-f", "IN-USE,SSID", "device", "wifi", "list" }, function(r)
     if r.exitCode == 0 then
-      local active = r.stdout:match("yes:([^\n]+)")
-      if active and active ~= "" then
-        wifiStatus = active
-        ssid = active
-        selectedWifiSSID = active
+      for line in r.stdout:gmatch("[^\n]+") do
+        local fields = splitNmcliRow(line)
+        local active = fields[2]
+        if fields[1] == "*" and active and active ~= "" then
+          wifiStatus = active
+          ssid = active
+          selectedWifiSSID = active
+          break
+        end
       end
     end
   end)
