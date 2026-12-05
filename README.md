@@ -1,9 +1,16 @@
 # NoctaliaPanel
 
-Independent, widget-anchored popups for Noctalia Shell **v5.6.0**.
+Independent, widget-anchored panels for Noctalia Shell **v5.6.0**.
 
-The plugin provides seven separate panels: Wi-Fi, Bluetooth, audio, battery/power, brightness, clock/calendar, and notification controls. Each panel is configured to float and open near the widget that invoked it.
+The plugin provides three panels:
+- **Control Center** — system status, focus, display brightness, audio, battery/power, notifications, and optional media controls.
+- **Connection Settings** — a dedicated Wi-Fi and Bluetooth management panel.
+- **Calendar** — a navigable monthly calendar with configurable clock display.
 
-**Recommended:** keep Noctalia's built-in bar widgets (so their native status icons and labels remain intact) and use the overrides in [examples/builtin-widget-actions.toml](examples/builtin-widget-actions.toml). They redirect only the left-click action to the matching independent NoctaliaPanel popup.
+The plugin also provides a dedicated **Connections** bar widget. Add it from Noctalia's Add Widget picker to place a network icon on the bar. Clicking it opens the Wi-Fi and Bluetooth settings panel.
+
+NoctaliaPanel adds native plugin preferences for 12/24-hour time, seconds visibility, calendar week start, and media-card visibility. The Control Center and calendar include a settings button that opens the plugin's native settings page.
+
+**Recommended:** keep Noctalia's built-in bar widgets for their live status icons. If you want their clicks to open NoctaliaPanel, use [examples/builtin-widget-actions.toml](examples/builtin-widget-actions.toml). The sample now targets only panel IDs that actually exist in the manifest.
 
 See [the plugin README](noctalia-panel/README.md) for compatibility, dependencies, limitations, and installation. The implementation targets Plugin API 56 and does not patch Noctalia's source.
