@@ -99,7 +99,7 @@ function render()
     day = 0,
     hour = 12,
   })))
-  local startWeekday = tonumber(datePart("{:%w}", first + 14 * 86400))
+  local startWeekday = tonumber(datePart("{:%w}", first))
   local firstOffset = settings.firstDay == "monday" and 1 or 0
   startWeekday = (startWeekday - firstOffset) % 7
 
