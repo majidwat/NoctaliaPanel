@@ -144,8 +144,11 @@ function onOpen()
 end
 
 function toggleWifi()
-  run({ "nmcli", "radio", "wifi", "off" }, function(r)
-    if r.exitCode ~= 0 then run({ "nmcli", "radio", "wifi", "on" }, function() refreshAll() end) else refreshAll() end
+  run({ "nmcli", "-t", "-f", "WIFI", "radio" }, function(r)
+    local enabled = r.stdout:lower():find("enabled", 1, true) ~= nil
+    run({ "nmcli", "radio", "wifi", enabled and "off" or "on" }, function()
+      refreshAll()
+    end)
   end)
 end
 function toggleBluetooth()
