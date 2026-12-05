@@ -6,6 +6,7 @@ local bluetoothStatus = "Checking…"
 local outputStatus = "—"
 local batteryStatus = "—"
 local batteryPercent = 0
+local batteryAvailable = false
 local powerProfile = "balanced"
 local brightness = 50
 local volume = 50
@@ -36,42 +37,22 @@ local function run(argv, callback)
 end
 
 local function card(children, extra)
-  local props = {
-    gap = 9,
-    padding = 12,
-    fill = "surface_container/0.84",
-    border = "outline_variant/0.35",
-    borderWidth = 1,
-    radius = 16,
-  }
-  if extra then
-    for k, v in pairs(extra) do props[k] = v end
-  end
+  local props = { gap = 10, padding = 14, fill = "surface_container/0.84", border = "outline_variant/0.30", borderWidth = 1, radius = 18 }
+  if extra then for k, v in pairs(extra) do props[k] = v end end
   return ui.column(props, children)
 end
 
 local function iconBadge(glyph, active)
-  return ui.column({
-    width = 34,
-    height = 34,
-    radius = 17,
-    fill = active and "primary" or "surface_container_high",
-    align = "center",
-    justify = "center",
-  }, {
-    ui.glyph({
-      name = glyph,
-      size = 17,
-      color = active and "on_primary" or "on_surface",
-    }),
+  return ui.column({ width = 36, height = 36, radius = 18, fill = active and "primary" or "surface_container_high", align = "center", justify = "center" }, {
+    ui.glyph({ name = glyph, size = 17, color = active and "on_primary" or "on_surface" }),
   })
 end
 
 local function settingRow(glyph, title, status, checked, callback)
-  return ui.row({ gap = 9, align = "center" }, {
+  return ui.row({ gap = 10, align = "center" }, {
     iconBadge(glyph, checked),
-    ui.column({ gap = 1, flexGrow = 1 }, {
-      ui.label({ text = title, fontSize = 12, fontWeight = "bold" }),
+    ui.column({ gap = 2, flexGrow = 1 }, {
+      ui.label({ text = title, fontSize = 13, fontWeight = "bold", maxLines = 1 }),
       ui.label({ text = status, fontSize = 10, color = "secondary", maxLines = 1 }),
     }),
     ui.toggle({ checked = checked, onChange = callback }),
@@ -80,96 +61,33 @@ end
 
 local function connectivityCard()
   local children = {
-    ui.label({ text = "Connectivity", fontSize = 11, fontWeight = "bold", color = "secondary" }),
+    ui.label({ text = "Connectivity", fontSize = 12, fontWeight = "bold", color = "secondary" }),
     settingRow("wifi", "Wi-Fi", wifiStatus, wifiOn, "setWifi"),
     ui.row({ justify = "end" }, {
-      ui.button({
-        text = wifiExpanded and "Hide details" or "Details",
-        glyph = wifiExpanded and "chevron-up" or "chevron-down",
-        variant = "ghost",
-        controlSize = "sm",
-        onClick = "toggleWifiDetails",
-      }),
+      ui.button({ text = wifiExpanded and "Hide" or "Details", glyph = wifiExpanded and "chevron-up" or "chevron-down", variant = "ghost", controlSize = "sm", onClick = "toggleWifiDetails" }),
     }),
   }
-
   if wifiExpanded then
-    table.insert(children, ui.button({
-      text = "Scan networks",
-      glyph = "radar",
-      variant = "secondary",
-      controlSize = "sm",
-      onClick = "scanWifi",
-    }))
-    if networks ~= "" then
-      table.insert(children, ui.label({
-        text = networks,
-        fontSize = 10,
-        color = "secondary",
-        maxLines = 4,
-      }))
-    end
-    table.insert(children, ui.input({
-      value = ssid,
-      placeholder = "Wi-Fi network name",
-      controlSize = "sm",
-      onChange = "setSSID",
-    }))
-    table.insert(children, ui.input({
-      value = password,
-      placeholder = "Password",
-      password = true,
-      controlSize = "sm",
-      onChange = "setPassword",
-    }))
-    table.insert(children, ui.button({
-      text = "Join network",
-      variant = "primary",
-      controlSize = "sm",
-      onClick = "connectWifi",
-    }))
+    table.insert(children, ui.button({ text = "Scan networks", glyph = "radar", variant = "secondary", controlSize = "sm", onClick = "scanWifi" }))
+    if networks ~= "" then table.insert(children, ui.label({ text = networks, fontSize = 10, color = "secondary", maxLines = 4 })) end
+    table.insert(children, ui.input({ value = ssid, placeholder = "Network name", controlSize = "sm", onChange = "setSSID" }))
+    table.insert(children, ui.input({ value = password, placeholder = "Password", password = true, controlSize = "sm", onChange = "setPassword" }))
+    table.insert(children, ui.button({ text = "Join network", variant = "primary", controlSize = "sm", onClick = "connectWifi" }))
   end
-
   table.insert(children, ui.separator({ color = "outline_variant/0.45" }))
   table.insert(children, settingRow("bluetooth", "Bluetooth", bluetoothStatus, bluetoothOn, "setBluetooth"))
   table.insert(children, ui.row({ justify = "end" }, {
-    ui.button({
-      text = bluetoothExpanded and "Hide details" or "Details",
-      glyph = bluetoothExpanded and "chevron-up" or "chevron-down",
-      variant = "ghost",
-      controlSize = "sm",
-      onClick = "toggleBluetoothDetails",
-    }),
+    ui.button({ text = bluetoothExpanded and "Hide" or "Details", glyph = bluetoothExpanded and "chevron-up" or "chevron-down", variant = "ghost", controlSize = "sm", onClick = "toggleBluetoothDetails" }),
   }))
-
   if bluetoothExpanded then
-    table.insert(children, ui.button({
-      text = "Find devices",
-      glyph = "bluetooth-searching",
-      variant = "secondary",
-      controlSize = "sm",
-      onClick = "scanBluetooth",
-    }))
-    if bluetoothDevices ~= "" then
-      table.insert(children, ui.label({
-        text = bluetoothDevices,
-        fontSize = 10,
-        color = "secondary",
-        maxLines = 4,
-      }))
-    end
-    table.insert(children, ui.input({
-      value = deviceAddress,
-      placeholder = "Bluetooth device address",
-      controlSize = "sm",
-      onChange = "setDeviceAddress",
-    }))
+    table.insert(children, ui.button({ text = "Find devices", glyph = "bluetooth-searching", variant = "secondary", controlSize = "sm", onClick = "scanBluetooth" }))
+    if bluetoothDevices ~= "" then table.insert(children, ui.label({ text = bluetoothDevices, fontSize = 10, color = "secondary", maxLines = 4 })) end
+    table.insert(children, ui.input({ value = deviceAddress, placeholder = "Device address", controlSize = "sm", onChange = "setDeviceAddress" }))
     table.insert(children, ui.row({ gap = 6 }, {
       ui.button({ text = "Connect", controlSize = "sm", onClick = "connectBluetooth" }),
       ui.button({ text = "Disconnect", variant = "ghost", controlSize = "sm", onClick = "disconnectBluetooth" }),
     }))
   end
-
   return card(children, { flexGrow = 1 })
 end
 
@@ -177,76 +95,51 @@ local function focusCard()
   return card({
     ui.row({ align = "center", gap = 9 }, {
       iconBadge("moon", dndOn),
-      ui.column({ gap = 1, flexGrow = 1 }, {
-        ui.label({ text = "Focus", fontSize = 12, fontWeight = "bold" }),
-        ui.label({
-          text = dndOn and "Do Not Disturb" or "Off",
-          fontSize = 10,
-          color = "secondary",
-        }),
+      ui.column({ gap = 2, flexGrow = 1 }, {
+        ui.label({ text = "Focus", fontSize = 13, fontWeight = "bold", maxLines = 1 }),
+        ui.label({ text = dndOn and "Do Not Disturb" or "Off", fontSize = 10, color = "secondary", maxLines = 1 }),
       }),
+    }),
+    ui.row({ align = "center", justify = "space_between" }, {
+      ui.label({ text = "Do Not Disturb", fontSize = 11, color = "secondary" }),
       ui.toggle({ checked = dndOn, onChange = "setDnd" }),
     }),
     ui.separator({ color = "outline_variant/0.45" }),
     ui.row({ align = "center", justify = "space_between" }, {
       ui.label({ text = "Notifications", fontSize = 11, color = "secondary" }),
-      ui.button({
-        glyph = "bell-off",
-        text = "Clear",
-        variant = "ghost",
-        controlSize = "sm",
-        onClick = "clearActive",
-      }),
+      ui.button({ glyph = "bell-off", text = "Clear", variant = "ghost", controlSize = "sm", onClick = "clearActive" }),
     }),
   })
 end
 
-local function quickTiles()
-  return ui.row({ gap = 8 }, {
-    ui.column({
-      flexGrow = 1,
-      gap = 7,
-      padding = 10,
-      radius = 14,
-      fill = "surface_container_high",
-    }, {
-      iconBadge("battery-charging", powerProfile == "power-saver"),
-      ui.label({ text = "Power mode", fontSize = 11, fontWeight = "bold" }),
+local function statusCards()
+  local batteryChildren = {
+    ui.row({ align = "center", gap = 10 }, {
+      iconBadge("battery-full", batteryAvailable and batteryPercent > 20),
+      ui.column({ gap = 2, flexGrow = 1 }, {
+        ui.label({ text = "Battery", fontSize = 12, fontWeight = "bold" }),
+        ui.label({ text = batteryAvailable and batteryStatus or "Unavailable", fontSize = 10, color = "secondary", maxLines = 1 }),
+      }),
+    }),
+  }
+  if batteryAvailable then
+    table.insert(batteryChildren, ui.row({ align = "center", gap = 8 }, {
+      ui.column({ flexGrow = 1, height = 6, radius = 3, fill = "surface_variant" }, {
+        ui.column({ width = tostring(batteryPercent) .. "%", height = 6, radius = 3, fill = "primary" }, {}),
+      }),
+      ui.label({ text = tostring(batteryPercent) .. "%", fontSize = 11, fontWeight = "bold" }),
+    }))
+  end
+  return ui.row({ gap = 9 }, {
+    card(batteryChildren, { flexGrow = 1 }),
+    card({
+      ui.label({ text = "Power Mode", fontSize = 12, fontWeight = "bold" }),
       ui.label({ text = powerProfile, fontSize = 10, color = "secondary", maxLines = 1 }),
-      ui.row({ gap = 5 }, {
-        ui.button({
-          text = "Saver",
-          controlSize = "sm",
-          variant = powerProfile == "power-saver" and "primary" or "ghost",
-          onClick = "setSaver",
-        }),
-        ui.button({
-          text = "Balanced",
-          controlSize = "sm",
-          variant = powerProfile == "balanced" and "primary" or "ghost",
-          onClick = "setBalanced",
-        }),
+      ui.row({ gap = 6 }, {
+        ui.button({ text = "Saver", controlSize = "sm", variant = powerProfile == "power-saver" and "primary" or "secondary", onClick = "setSaver" }),
+        ui.button({ text = "Balanced", controlSize = "sm", variant = powerProfile == "balanced" and "primary" or "secondary", onClick = "setBalanced" }),
       }),
-    }),
-    ui.column({
-      flexGrow = 1,
-      gap = 7,
-      padding = 10,
-      radius = 14,
-      fill = "surface_container_high",
-    }, {
-      iconBadge("battery-full", batteryPercent > 20),
-      ui.label({ text = "Battery", fontSize = 11, fontWeight = "bold" }),
-      ui.ring({
-        progress = batteryPercent / 100,
-        width = 42,
-        height = 42,
-        fill = "primary",
-        track = "surface_variant",
-        thickness = 4,
-      }),
-      ui.label({ text = batteryStatus, fontSize = 10, color = "secondary", maxLines = 1 }),
-    }),
+    }, { flexGrow = 1 }),
   })
 end
 
@@ -294,27 +187,20 @@ local function mediaCard()
 end
 
 function render()
-  local topGrid = ui.row({ gap = 8, align = "stretch" }, {
+  local topGrid = ui.row({ gap = 10, align = "stretch" }, {
     connectivityCard(),
-    ui.column({ gap = 8, flexGrow = 1 }, {
-      focusCard(),
-      quickTiles(),
-    }),
+    ui.column({ gap = 10, flexGrow = 1 }, { focusCard() }),
   })
-
   local content = {
     topGrid,
+    statusCards(),
     sliderCard("Display", "sun-dim", "sun", brightness, "setBrightness", "Brightness"),
     sliderCard("Sound", "volume-1", "volume-2", volume, "setVolume", outputStatus),
   }
-
   local media = mediaCard()
-  if media then
-    table.insert(content, media)
-  end
-
-  panel.render(ui.column({ gap = 9, padding = 12, flexGrow = 1 }, {
-    ui.scroll({ gap = 9, flexGrow = 1 }, content),
+  if media then table.insert(content, media) end
+  panel.render(ui.column({ gap = 10, padding = 14, flexGrow = 1 }, {
+    ui.scroll({ gap = 10, flexGrow = 1 }, content),
   }))
 end
 
@@ -356,7 +242,7 @@ function refreshAll()
   run({ "upower", "-i", "/org/freedesktop/UPower/devices/DisplayDevice" }, function(r)
     if r.exitCode == 0 then
       local n = tonumber(r.stdout:match("percentage:%s*(%d+)"))
-      if n then batteryPercent = n end
+      if n then batteryPercent = n; batteryAvailable = true else batteryAvailable = false end
       batteryStatus = r.stdout:match("percentage:%s*([^\n]+)") or "Available"
     end
   end)
