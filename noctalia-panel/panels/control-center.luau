@@ -10,6 +10,18 @@ local batteryAvailable = false
 local powerProfile = "balanced"
 local brightness = 50
 local volume = 50
+local micVolume = 50
+local micStatus = "Input volume"
+local outputMuted = false
+local micMuted = false
+local audioSinks = {}
+local audioSources = {}
+local defaultSink = ""
+local defaultSource = ""
+local wifiNetworks = {}
+local selectedWifiSSID = ""
+local bluetoothDeviceList = {}
+local selectedBluetoothAddress = ""
 local ssid = ""
 local password = ""
 local networks = ""
@@ -64,30 +76,71 @@ local function connectivityCard()
     ui.label({ text = "Connectivity", fontSize = 12, fontWeight = "bold", color = "secondary" }),
     settingRow("wifi", "Wi-Fi", wifiStatus, wifiOn, "setWifi"),
     ui.row({ justify = "end" }, {
-      ui.button({ text = wifiExpanded and "Hide" or "Details", glyph = wifiExpanded and "chevron-up" or "chevron-down", variant = "ghost", controlSize = "sm", onClick = "toggleWifiDetails" }),
+      ui.button({ text = wifiExpanded and "Hide" or "Manage", glyph = wifiExpanded and "chevron-up" or "chevron-down", variant = "ghost", controlSize = "sm", onClick = "toggleWifiDetails" }),
     }),
   }
+
   if wifiExpanded then
-    table.insert(children, ui.button({ text = "Scan networks", glyph = "radar", variant = "secondary", controlSize = "sm", onClick = "scanWifi" }))
-    if networks ~= "" then table.insert(children, ui.label({ text = networks, fontSize = 10, color = "secondary", maxLines = 4 })) end
+    table.insert(children, ui.row({ gap = 6 }, {
+      ui.button({ text = "Scan networks", glyph = "radar", variant = "secondary", controlSize = "sm", onClick = "scanWifi" }),
+      ui.button({ text = "Disconnect", glyph = "unlink", variant = "ghost", controlSize = "sm", onClick = "disconnectWifi" }),
+    }))
+    if #wifiNetworks == 0 then
+      table.insert(children, ui.label({ text = "Scan to find nearby networks.", fontSize = 10, color = "secondary" }))
+    else
+      for i, network in ipairs(wifiNetworks) do
+        if i > 8 then break end
+        local label = network.ssid
+        if network.security ~= "" then label = label .. " · " .. network.security end
+        label = label .. " · " .. network.signal .. "%"
+        table.insert(children, ui.button({
+          text = label,
+          variant = selectedWifiSSID == network.ssid and "primary" or "ghost",
+          controlSize = "sm",
+          width = 270,
+          contentAlign = "start",
+          onClick = function() selectWifiNetwork(network.ssid) end,
+        }))
+      end
+    end
     table.insert(children, ui.input({ value = ssid, placeholder = "Network name", controlSize = "sm", onChange = "setSSID" }))
-    table.insert(children, ui.input({ value = password, placeholder = "Password", password = true, controlSize = "sm", onChange = "setPassword" }))
-    table.insert(children, ui.button({ text = "Join network", variant = "primary", controlSize = "sm", onClick = "connectWifi" }))
+    table.insert(children, ui.input({ value = password, placeholder = "Password (if required)", password = true, controlSize = "sm", onChange = "setPassword" }))
+    table.insert(children, ui.row({ gap = 6 }, {
+      ui.button({ text = "Connect", glyph = "wifi", variant = "primary", controlSize = "sm", onClick = "connectWifi" }),
+      ui.button({ text = "Forget saved", glyph = "trash-2", variant = "ghost", controlSize = "sm", onClick = "forgetWifi" }),
+    }))
   end
+
   table.insert(children, ui.separator({ color = "outline_variant/0.45" }))
   table.insert(children, settingRow("bluetooth", "Bluetooth", bluetoothStatus, bluetoothOn, "setBluetooth"))
   table.insert(children, ui.row({ justify = "end" }, {
-    ui.button({ text = bluetoothExpanded and "Hide" or "Details", glyph = bluetoothExpanded and "chevron-up" or "chevron-down", variant = "ghost", controlSize = "sm", onClick = "toggleBluetoothDetails" }),
+    ui.button({ text = bluetoothExpanded and "Hide" or "Manage", glyph = bluetoothExpanded and "chevron-up" or "chevron-down", variant = "ghost", controlSize = "sm", onClick = "toggleBluetoothDetails" }),
   }))
+
   if bluetoothExpanded then
-    table.insert(children, ui.button({ text = "Find devices", glyph = "bluetooth-searching", variant = "secondary", controlSize = "sm", onClick = "scanBluetooth" }))
-    if bluetoothDevices ~= "" then table.insert(children, ui.label({ text = bluetoothDevices, fontSize = 10, color = "secondary", maxLines = 4 })) end
-    table.insert(children, ui.input({ value = deviceAddress, placeholder = "Device address", controlSize = "sm", onChange = "setDeviceAddress" }))
+    table.insert(children, ui.button({ text = "Scan for devices", glyph = "bluetooth-searching", variant = "secondary", controlSize = "sm", onClick = "scanBluetooth" }))
+    if #bluetoothDeviceList == 0 then
+      table.insert(children, ui.label({ text = "Scan to discover nearby devices.", fontSize = 10, color = "secondary" }))
+    else
+      for i, device in ipairs(bluetoothDeviceList) do
+        if i > 8 then break end
+        table.insert(children, ui.button({
+          text = device.name .. " · " .. device.address,
+          variant = selectedBluetoothAddress == device.address and "primary" or "ghost",
+          controlSize = "sm",
+          contentAlign = "start",
+          onClick = function() selectBluetoothDevice(device.address) end,
+        }))
+      end
+    end
     table.insert(children, ui.row({ gap = 6 }, {
+      ui.button({ text = "Pair", glyph = "link", controlSize = "sm", onClick = "pairBluetooth" }),
       ui.button({ text = "Connect", controlSize = "sm", onClick = "connectBluetooth" }),
       ui.button({ text = "Disconnect", variant = "ghost", controlSize = "sm", onClick = "disconnectBluetooth" }),
     }))
+    table.insert(children, ui.button({ text = "Forget device", glyph = "trash-2", variant = "ghost", controlSize = "sm", onClick = "forgetBluetooth" }))
   end
+
   return card(children, { flexGrow = 1 })
 end
 
@@ -143,25 +196,43 @@ local function statusCards()
   })
 end
 
-local function sliderCard(title, leftGlyph, rightGlyph, value, onChange, subtitle)
+local function audioCard()
+  local sinkNames = {}
+  local sourceNames = {}
+  local sinkIndex = 0
+  local sourceIndex = 0
+  for i, device in ipairs(audioSinks) do
+    table.insert(sinkNames, device.name)
+    if device.name == defaultSink then sinkIndex = i - 1 end
+  end
+  for i, device in ipairs(audioSources) do
+    table.insert(sourceNames, device.name)
+    if device.name == defaultSource then sourceIndex = i - 1 end
+  end
+
   return card({
-    ui.label({ text = title, fontSize = 11, fontWeight = "bold", color = "secondary" }),
-    ui.row({ align = "center", gap = 9 }, {
-      ui.glyph({ name = leftGlyph, size = 17, color = "secondary" }),
-      ui.slider({
-        min = 0,
-        max = 100,
-        step = 1,
-        value = value,
-        flexGrow = 1,
-        onChange = onChange,
-      }),
-      ui.glyph({ name = rightGlyph, size = 17, color = "secondary" }),
-    }),
     ui.row({ align = "center", justify = "space_between" }, {
-      ui.label({ text = subtitle, fontSize = 10, color = "secondary" }),
-      ui.label({ text = tostring(value) .. "%", fontSize = 10, color = "secondary" }),
+      ui.label({ text = "Audio", fontSize = 12, fontWeight = "bold", color = "secondary" }),
+      ui.button({ glyph = "refresh-cw", variant = "ghost", controlSize = "sm", tooltip = "Refresh audio devices", onClick = "refreshAudioDevices" }),
     }),
+    ui.label({ text = "Output device", fontSize = 10, color = "secondary" }),
+    ui.select({ options = #sinkNames > 0 and sinkNames or { "No output devices" }, selectedIndex = sinkIndex, enabled = #sinkNames > 0, controlSize = "sm", onChange = "setOutputDevice" }),
+    ui.row({ align = "center", gap = 8 }, {
+      ui.glyph({ name = "volume-2", size = 17, color = "secondary" }),
+      ui.slider({ min = 0, max = 100, step = 1, value = volume, flexGrow = 1, onChange = "setVolume" }),
+      ui.label({ text = tostring(volume) .. "%", fontSize = 10, color = "secondary" }),
+      ui.button({ glyph = outputMuted and "volume-x" or "volume-1", variant = outputMuted and "primary" or "ghost", controlSize = "sm", tooltip = "Toggle output mute", onClick = "toggleOutputMute" }),
+    }),
+    ui.separator({ color = "outline_variant/0.45" }),
+    ui.label({ text = "Input device", fontSize = 10, color = "secondary" }),
+    ui.select({ options = #sourceNames > 0 and sourceNames or { "No input devices" }, selectedIndex = sourceIndex, enabled = #sourceNames > 0, controlSize = "sm", onChange = "setInputDevice" }),
+    ui.row({ align = "center", gap = 8 }, {
+      ui.glyph({ name = "mic", size = 17, color = "secondary" }),
+      ui.slider({ min = 0, max = 100, step = 1, value = micVolume, flexGrow = 1, onChange = "setMicVolume" }),
+      ui.label({ text = tostring(micVolume) .. "%", fontSize = 10, color = "secondary" }),
+      ui.button({ glyph = micMuted and "mic-off" or "mic", variant = micMuted and "primary" or "ghost", controlSize = "sm", tooltip = "Toggle microphone mute", onClick = "toggleMicMute" }),
+    }),
+    ui.label({ text = outputStatus .. " · " .. micStatus, fontSize = 9, color = "secondary", maxLines = 1 }),
   })
 end
 
@@ -195,7 +266,7 @@ function render()
     topGrid,
     statusCards(),
     sliderCard("Display", "sun-dim", "sun", brightness, "setBrightness", "Brightness"),
-    sliderCard("Sound", "volume-1", "volume-2", volume, "setVolume", outputStatus),
+    audioCard(),
   }
   local media = mediaCard()
   if media then table.insert(content, media) end
@@ -204,7 +275,44 @@ function render()
   }))
 end
 
+function refreshAudioDevices()
+  if not noctalia.commandExists("pactl") then
+    audioSinks = {}
+    audioSources = {}
+    outputStatus = "pactl unavailable"
+    micStatus = "pactl unavailable"
+    return
+  end
+  run({ "pactl", "list", "short", "sinks" }, function(r)
+    audioSinks = {}
+    if r.exitCode == 0 then
+      for line in r.stdout:gmatch("[^\\r\\n]+") do
+        local id, name = line:match("^(%d+)%s+([^%s]+)")
+        if id and name then table.insert(audioSinks, { id = id, name = name }) end
+      end
+    end
+  end)
+  run({ "pactl", "list", "short", "sources" }, function(r)
+    audioSources = {}
+    if r.exitCode == 0 then
+      for line in r.stdout:gmatch("[^\\r\\n]+") do
+        local id, name = line:match("^(%d+)%s+([^%s]+)")
+        if id and name and not name:match("%.monitor$") then
+          table.insert(audioSources, { id = id, name = name })
+        end
+      end
+    end
+  end)
+  run({ "pactl", "get-default-sink" }, function(r)
+    if r.exitCode == 0 then defaultSink = r.stdout:gsub("%s+$", "") end
+  end)
+  run({ "pactl", "get-default-source" }, function(r)
+    if r.exitCode == 0 then defaultSource = r.stdout:gsub("%s+$", "") end
+  end)
+end
+
 function refreshAll()
+  refreshAudioDevices()
   hasPlayerctl = noctalia.commandExists("playerctl")
 
   run({ "nmcli", "-t", "-f", "WIFI", "radio" }, function(r)
@@ -228,7 +336,17 @@ function refreshAll()
     if r.exitCode == 0 then
       local n = tonumber(r.stdout:match("([%d%.]+)"))
       if n then volume = math.floor(math.min(1, n) * 100 + 0.5) end
-      outputStatus = r.stdout:find("MUTED", 1, true) and "Muted" or "Output volume"
+      outputMuted = r.stdout:find("MUTED", 1, true) ~= nil
+      outputStatus = outputMuted and "Output muted" or "Output ready"
+    end
+  end)
+
+  run({ "wpctl", "get-volume", "@DEFAULT_AUDIO_SOURCE@" }, function(r)
+    if r.exitCode == 0 then
+      local n = tonumber(r.stdout:match("([%d%.]+)"))
+      if n then micVolume = math.floor(math.min(1, n) * 100 + 0.5) end
+      micMuted = r.stdout:find("MUTED", 1, true) ~= nil
+      micStatus = micMuted and "Microphone muted" or "Microphone ready"
     end
   end)
 
@@ -306,15 +424,56 @@ function setBluetooth(value)
   end)
 end
 
+function parseWifiNetworks(output)
+  wifiNetworks = {}
+  for line in output:gmatch("[^\\r\\n]+") do
+    local active, networkSsid, security, signal = line:match("^(%*?):(.-):([^:]*):(%d+)$")
+    if networkSsid and networkSsid ~= "" then
+      networkSsid = networkSsid:gsub("\\:", ":")
+      table.insert(wifiNetworks, {
+        active = active == "*",
+        ssid = networkSsid,
+        security = security or "",
+        signal = tonumber(signal) or 0,
+      })
+    end
+  end
+end
+
 function scanWifi()
   run({ "nmcli", "-t", "-f", "IN-USE,SSID,SECURITY,SIGNAL", "device", "wifi", "list", "--rescan", "yes" }, function(r)
-    networks = r.exitCode == 0 and r.stdout:gsub("%s+$", "") or "Scan failed"
+    if r.exitCode == 0 then
+      parseWifiNetworks(r.stdout)
+      wifiStatus = #wifiNetworks .. " networks found"
+    else
+      wifiStatus = "Scan failed"
+      noctalia.notifyError("Wi-Fi scan failed", r.stderr)
+    end
   end)
 end
 
-function scanBluetooth()
-  run({ "bluetoothctl", "devices" }, function(r)
-    bluetoothDevices = r.exitCode == 0 and r.stdout:gsub("%s+$", "") or "No devices found"
+function selectWifiNetwork(value)
+  selectedWifiSSID = value
+  ssid = value
+  render()
+end
+
+function disconnectWifi()
+  if ssid == "" then return end
+  run({ "nmcli", "connection", "down", "id", ssid }, function(r)
+    wifiStatus = r.exitCode == 0 and "Disconnected" or "Disconnect failed"
+  end)
+end
+
+function forgetWifi()
+  if ssid == "" then return end
+  run({ "nmcli", "connection", "delete", "id", ssid }, function(r)
+    if r.exitCode == 0 then
+      wifiStatus = "Saved network forgotten"
+    else
+      wifiStatus = "Could not forget network"
+      noctalia.notifyError("Wi-Fi", r.stderr)
+    end
   end)
 end
 
@@ -335,6 +494,45 @@ function connectWifi()
   end)
 end
 
+function scanBluetooth()
+  run({ "bluetoothctl", "--timeout", "8", "scan", "on" }, function()
+    run({ "bluetoothctl", "devices" }, function(r)
+      bluetoothDeviceList = {}
+      if r.exitCode == 0 then
+        for line in r.stdout:gmatch("[^\\r\\n]+") do
+          local address, name = line:match("^Device%s+([%x:]+)%s+(.+)$")
+          if address and name then
+            table.insert(bluetoothDeviceList, { address = address, name = name })
+          end
+        end
+      end
+      bluetoothStatus = #bluetoothDeviceList > 0 and (#bluetoothDeviceList .. " devices found") or "No devices discovered"
+    end)
+  end)
+end
+
+function selectBluetoothDevice(address)
+  selectedBluetoothAddress = address
+  deviceAddress = address
+  render()
+end
+
+function pairBluetooth()
+  if deviceAddress == "" then return end
+  run({ "bluetoothctl", "pair", deviceAddress }, function(r)
+    if r.exitCode == 0 then
+      run({ "bluetoothctl", "trust", deviceAddress }, function()
+        run({ "bluetoothctl", "connect", deviceAddress }, function(connectResult)
+          bluetoothStatus = connectResult.exitCode == 0 and "Paired and connected" or "Paired"
+        end)
+      end)
+    else
+      bluetoothStatus = "Pairing failed"
+      noctalia.notifyError("Bluetooth pairing failed", r.stderr)
+    end
+  end)
+end
+
 function connectBluetooth()
   if deviceAddress ~= "" then
     run({ "bluetoothctl", "connect", deviceAddress }, function(r)
@@ -351,6 +549,18 @@ function disconnectBluetooth()
   end
 end
 
+function forgetBluetooth()
+  if deviceAddress ~= "" then
+    run({ "bluetoothctl", "remove", deviceAddress }, function(r)
+      bluetoothStatus = r.exitCode == 0 and "Device forgotten" or "Could not forget device"
+      if r.exitCode == 0 then
+        selectedBluetoothAddress = ""
+        deviceAddress = ""
+      end
+    end)
+  end
+end
+
 function setVolume(value)
   local n = tonumber(value)
   if n then
@@ -360,6 +570,51 @@ function setVolume(value)
     end)
   end
 end
+
+function toggleOutputMute()
+  run({ "wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle" }, function()
+    outputMuted = not outputMuted
+    outputStatus = outputMuted and "Output muted" or "Output ready"
+  end)
+end
+
+function setMicVolume(value)
+  local n = tonumber(value)
+  if n then
+    micVolume = math.max(0, math.min(100, n))
+    run({ "wpctl", "set-volume", "@DEFAULT_AUDIO_SOURCE@", tostring(micVolume / 100) }, function()
+      micStatus = "Microphone volume"
+    end)
+  end
+end
+
+function toggleMicMute()
+  run({ "wpctl", "set-mute", "@DEFAULT_AUDIO_SOURCE@", "toggle" }, function()
+    micMuted = not micMuted
+    micStatus = micMuted and "Microphone muted" or "Microphone ready"
+  end)
+end
+
+function setOutputDevice(value)
+  local device = audioSinks[(tonumber(value) or 0) + 1]
+  if device then
+    run({ "pactl", "set-default-sink", device.name }, function(r)
+      if r.exitCode == 0 then defaultSink = device.name end
+      refreshAll()
+    end)
+  end
+end
+
+function setInputDevice(value)
+  local device = audioSources[(tonumber(value) or 0) + 1]
+  if device then
+    run({ "pactl", "set-default-source", device.name }, function(r)
+      if r.exitCode == 0 then defaultSource = device.name end
+      refreshAll()
+    end)
+  end
+end
+
 
 function setBrightness(value)
   local n = tonumber(value)
