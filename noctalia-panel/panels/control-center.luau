@@ -286,7 +286,7 @@ function refreshAudioDevices()
   run({ "pactl", "list", "short", "sinks" }, function(r)
     audioSinks = {}
     if r.exitCode == 0 then
-      for line in r.stdout:gmatch("[^\\r\\n]+") do
+      for line in r.stdout:gmatch("[^\n]+") do
         local id, name = line:match("^(%d+)%s+([^%s]+)")
         if id and name then table.insert(audioSinks, { id = id, name = name }) end
       end
@@ -295,7 +295,7 @@ function refreshAudioDevices()
   run({ "pactl", "list", "short", "sources" }, function(r)
     audioSources = {}
     if r.exitCode == 0 then
-      for line in r.stdout:gmatch("[^\\r\\n]+") do
+      for line in r.stdout:gmatch("[^\n]+") do
         local id, name = line:match("^(%d+)%s+([^%s]+)")
         if id and name and not name:match("%.monitor$") then
           table.insert(audioSources, { id = id, name = name })
@@ -323,7 +323,11 @@ function refreshAll()
   run({ "nmcli", "-t", "-f", "ACTIVE,SSID", "connection", "show", "--active" }, function(r)
     if r.exitCode == 0 then
       local active = r.stdout:match("yes:([^\n]+)")
-      if active and active ~= "" then wifiStatus = active end
+      if active and active ~= "" then
+        wifiStatus = active
+        ssid = active
+        selectedWifiSSID = active
+      end
     end
   end)
 
@@ -426,8 +430,8 @@ end
 
 function parseWifiNetworks(output)
   wifiNetworks = {}
-  for line in output:gmatch("[^\\r\\n]+") do
-    local active, networkSsid, security, signal = line:match("^(%*?):(.-):([^:]*):(%d+)$")
+  for line in output:gmatch("[^\n]+") do
+    local active, networkSsid, security, signal = line:match("^(.-):(.-):([^:]*):(%d+)$")
     if networkSsid and networkSsid ~= "" then
       networkSsid = networkSsid:gsub("\\:", ":")
       table.insert(wifiNetworks, {
@@ -499,7 +503,7 @@ function scanBluetooth()
     run({ "bluetoothctl", "devices" }, function(r)
       bluetoothDeviceList = {}
       if r.exitCode == 0 then
-        for line in r.stdout:gmatch("[^\\r\\n]+") do
+        for line in r.stdout:gmatch("[^\n]+") do
           local address, name = line:match("^Device%s+([%x:]+)%s+(.+)$")
           if address and name then
             table.insert(bluetoothDeviceList, { address = address, name = name })
