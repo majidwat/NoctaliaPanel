@@ -203,11 +203,11 @@ local function audioCard()
   local sinkIndex = 0
   local sourceIndex = 0
   for i, device in ipairs(audioSinks) do
-    table.insert(sinkNames, device.name)
+    table.insert(sinkNames, device.description)
     if device.name == defaultSink then sinkIndex = i - 1 end
   end
   for i, device in ipairs(audioSources) do
-    table.insert(sourceNames, device.name)
+    table.insert(sourceNames, device.description)
     if device.name == defaultSource then sourceIndex = i - 1 end
   end
 
@@ -276,6 +276,33 @@ function render()
   }))
 end
 
+local function parsePactlDevices(output, sectionName)
+  local devices = {}
+  local current = nil
+  local function flush()
+    if current and current.name then
+      table.insert(devices, {
+        name = current.name,
+        description = current.description or current.name,
+      })
+    end
+  end
+
+  for line in output:gmatch("[^\n]+") do
+    if line:match("^" .. sectionName .. "%s+#%d+") then
+      flush()
+      current = {}
+    elseif current then
+      local name = line:match("^%s*Name:%s*(%S+)")
+      local description = line:match("^%s*Description:%s*(.-)%s*$")
+      if name then current.name = name end
+      if description and description ~= "" then current.description = description end
+    end
+  end
+  flush()
+  return devices
+end
+
 function refreshAudioDevices()
   if not noctalia.commandExists("pactl") then
     audioSinks = {}
@@ -284,23 +311,15 @@ function refreshAudioDevices()
     micStatus = "pactl unavailable"
     return
   end
-  run({ "pactl", "list", "short", "sinks" }, function(r)
-    audioSinks = {}
-    if r.exitCode == 0 then
-      for line in r.stdout:gmatch("[^\n]+") do
-        local id, name = line:match("^(%d+)%s+([^%s]+)")
-        if id and name then table.insert(audioSinks, { id = id, name = name }) end
-      end
-    end
+  run({ "pactl", "list", "sinks" }, function(r)
+    audioSinks = r.exitCode == 0 and parsePactlDevices(r.stdout, "Sink") or {}
   end)
-  run({ "pactl", "list", "short", "sources" }, function(r)
+  run({ "pactl", "list", "sources" }, function(r)
+    local devices = r.exitCode == 0 and parsePactlDevices(r.stdout, "Source") or {}
     audioSources = {}
-    if r.exitCode == 0 then
-      for line in r.stdout:gmatch("[^\n]+") do
-        local id, name = line:match("^(%d+)%s+([^%s]+)")
-        if id and name and not name:match("%.monitor$") then
-          table.insert(audioSources, { id = id, name = name })
-        end
+    for _, device in ipairs(devices) do
+      if not device.name:match("%.monitor$") then
+        table.insert(audioSources, device)
       end
     end
   end)
@@ -429,12 +448,41 @@ function setBluetooth(value)
   end)
 end
 
+local function splitNmcliRow(line)
+  local fields = {}
+  local current = ""
+  local index = 1
+  while index <= #line do
+    local char = line:sub(index, index)
+    if char == "\\" and index < #line then
+      local nextChar = line:sub(index + 1, index + 1)
+      if nextChar == ":" or nextChar == "\\" then
+        current = current .. nextChar
+        index = index + 1
+      else
+        current = current .. char
+      end
+    elseif char == ":" and #fields < 3 then
+      table.insert(fields, current)
+      current = ""
+    else
+      current = current .. char
+    end
+    index = index + 1
+  end
+  table.insert(fields, current)
+  return fields
+end
+
 function parseWifiNetworks(output)
   wifiNetworks = {}
   for line in output:gmatch("[^\n]+") do
-    local active, networkSsid, security, signal = line:match("^(.-):(.-):([^:]*):(%d+)$")
+    local fields = splitNmcliRow(line)
+    local active = fields[1]
+    local networkSsid = fields[2]
+    local security = fields[3]
+    local signal = fields[4]
     if networkSsid and networkSsid ~= "" then
-      networkSsid = networkSsid:gsub("\\:", ":")
       table.insert(wifiNetworks, {
         active = active == "*",
         ssid = networkSsid,
