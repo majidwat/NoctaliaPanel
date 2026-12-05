@@ -60,7 +60,7 @@ function render()
   local now = os.date("*t")
   local first = os.time({ year = now.year, month = now.month + monthOffset, day = 1, hour = 12 })
   local monthName = os.date("%B %Y", first)
-  panel.render(ui.column({ gap = 9, padding = 12 }, {
+  panel.render(ui.column({ gap = 9, padding = 12, flexGrow = 1 }, {
     ui.row({ align = "center", justify = "space_between" }, {
       ui.label({ text = "Control Center", fontSize = 18, fontWeight = "bold" }),
       ui.row({ align = "center", gap = 6 }, {
