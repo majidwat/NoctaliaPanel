@@ -1,4 +1,16 @@
 {
   "plugin.name": "NoctaliaPanel",
-  "plugin.description": "Independent popups for your bar widgets"
+  "plugin.description": "Independent popups for your bar widgets",
+  "settings.clock_format.label": "Clock format",
+  "settings.clock_format.description": "Choose between a 24-hour and 12-hour clock.",
+  "settings.clock_format.24h": "24-hour",
+  "settings.clock_format.12h": "12-hour",
+  "settings.show_seconds.label": "Show seconds",
+  "settings.show_seconds.description": "Display seconds in the bar clock and calendar panel.",
+  "settings.week_start.label": "First day of week",
+  "settings.week_start.description": "Choose which day starts each calendar week.",
+  "settings.week_start.monday": "Monday",
+  "settings.week_start.sunday": "Sunday",
+  "settings.show_media_controls.label": "Show media controls",
+  "settings.show_media_controls.description": "Show the media player card in the Control Center when a player is active."
 }
