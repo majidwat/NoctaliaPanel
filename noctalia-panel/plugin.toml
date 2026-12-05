@@ -5,7 +5,7 @@ plugin_api = 56
 author = "majidwat"
 license = "MIT"
 icon = "layout-dashboard"
-description = "A unified macOS-inspired Control Center panel for Noctalia."
+description = "A compact macOS Ventura-style Control Center with adaptive height, scrolling, and a separate calendar panel."
 
 [[widget]]
 id = "wifi"
