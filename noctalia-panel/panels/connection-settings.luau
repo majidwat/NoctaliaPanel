@@ -7,6 +7,7 @@ local bluetoothDevices = {}
 local selectedSSID = ""
 local selectedAddress = ""
 local password = ""
+local passwordRevision = 0
 
 local function run(argv, callback)
   if not noctalia.commandExists(argv[1]) then
@@ -150,7 +151,7 @@ function render()
     onChange = "setSSID",
   }))
   table.insert(wifiChildren, ui.input({
-    key = "wifi-password",
+    key = "wifi-password-" .. tostring(passwordRevision),
     value = password,
     placeholder = "Password (leave empty for open networks)",
     password = true,
@@ -235,6 +236,16 @@ function refreshStatus()
     wifiStatus = wifiOn and "Enabled" or "Off"
   end)
 
+  run({ "nmcli", "-t", "-f", "ACTIVE,SSID", "connection", "show", "--active" }, function(result)
+    if result.exitCode == 0 then
+      local activeSSID = result.stdout:match("yes:([^\\n]+)")
+      if activeSSID and activeSSID ~= "" then
+        selectedSSID = activeSSID
+        wifiStatus = activeSSID
+      end
+    end
+  end)
+
   run({ "bluetoothctl", "show" }, function(result)
     bluetoothOn = result.exitCode == 0 and result.stdout:find("Powered: yes", 1, true) ~= nil
     bluetoothStatus = bluetoothOn and "Powered on" or "Off"
@@ -304,6 +315,7 @@ function connectWifi()
     if result.exitCode == 0 then
       wifiStatus = "Connected to " .. selectedSSID
       password = ""
+      passwordRevision = passwordRevision + 1
     else
       wifiStatus = "Connection failed"
       noctalia.notifyError("Wi-Fi connection failed", result.stderr)
