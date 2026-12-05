@@ -11,13 +11,13 @@ local function buildCalendar()
   local rows = {}
 
   table.insert(rows, ui.row({ gap = 2 }, {
-    ui.label({ text = "Su", color = "secondary" }),
-    ui.label({ text = "Mo", color = "secondary" }),
-    ui.label({ text = "Tu", color = "secondary" }),
-    ui.label({ text = "We", color = "secondary" }),
-    ui.label({ text = "Th", color = "secondary" }),
-    ui.label({ text = "Fr", color = "secondary" }),
-    ui.label({ text = "Sa", color = "secondary" }),
+    ui.label({ text = "Su", color = "secondary", flexGrow = 1, textAlign = "center" }),
+    ui.label({ text = "Mo", color = "secondary", flexGrow = 1, textAlign = "center" }),
+    ui.label({ text = "Tu", color = "secondary", flexGrow = 1, textAlign = "center" }),
+    ui.label({ text = "We", color = "secondary", flexGrow = 1, textAlign = "center" }),
+    ui.label({ text = "Th", color = "secondary", flexGrow = 1, textAlign = "center" }),
+    ui.label({ text = "Fr", color = "secondary", flexGrow = 1, textAlign = "center" }),
+    ui.label({ text = "Sa", color = "secondary", flexGrow = 1, textAlign = "center" }),
   }))
 
   for week = 0, 5 do
@@ -25,7 +25,7 @@ local function buildCalendar()
     for weekday = 1, 7 do
       local day = week * 7 + weekday - offset
       local label = day >= 1 and day <= daysInMonth and tostring(day) or " "
-      local props = { text = label, color = "on_surface" }
+      local props = { text = label, color = "on_surface", flexGrow = 1, textAlign = "center" }
       if day == now.day and monthOffset == 0 then
         props.color = "primary"
         props.fontWeight = "bold"
