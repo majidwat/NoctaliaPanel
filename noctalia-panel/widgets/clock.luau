@@ -20,6 +20,8 @@ function update()
   barWidget.setTooltip(date .. "\nOpen calendar settings")
 end
 
+noctalia.setUpdateInterval(1000)
+
 function onClick()
   noctalia.togglePanel("majidwat/noctalia-panel:calendar")
 end
