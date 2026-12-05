@@ -1,6 +1,6 @@
 id = "majidwat/noctalia-panel"
 name = "NoctaliaPanel"
-version = "0.2.5"
+version = "0.3.0"
 plugin_api = 56
 author = "majidwat"
 license = "MIT"
@@ -64,7 +64,8 @@ layer = "follow"
 id = "calendar"
 entry = "panels/calendar.luau"
 width = 340
-height = 430
+height = "content"
+max_height = 620
 placement = "floating"
 position = "auto"
 open_near_click = true
