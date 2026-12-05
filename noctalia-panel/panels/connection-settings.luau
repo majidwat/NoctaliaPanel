@@ -212,7 +212,7 @@ function render()
   }))
   table.insert(bluetoothChildren, ui.row({ gap = 7 }, {
     ui.button({ text = "Pair", glyph = "link", controlSize = "sm", onClick = "pairBluetooth" }),
-    ui.button({ text = "Connect", glyph = "bluetooth-connected", variant = "primary", controlSize = "sm", onClick = "connectBluetooth" }),
+    ui.button({ text = "Connect", glyph = "bluetooth", variant = "primary", controlSize = "sm", onClick = "connectBluetooth" }),
     ui.button({ text = "Disconnect", variant = "ghost", controlSize = "sm", onClick = "disconnectBluetooth" }),
   }))
 
@@ -429,5 +429,5 @@ function openPluginSettings()
   noctalia.openSettings()
 end
 
-noctalia.setUpdateInterval(1000)
+noctalia.setUpdateInterval(30000)
 render()
