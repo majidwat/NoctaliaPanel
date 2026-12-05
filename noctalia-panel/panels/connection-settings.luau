@@ -143,12 +143,14 @@ function render()
   end
 
   table.insert(wifiChildren, ui.input({
+    key = "selected-ssid-" .. selectedSSID,
     value = selectedSSID,
     placeholder = "Network name",
     controlSize = "sm",
     onChange = "setSSID",
   }))
   table.insert(wifiChildren, ui.input({
+    key = "wifi-password",
     value = password,
     placeholder = "Password (leave empty for open networks)",
     password = true,
@@ -200,6 +202,7 @@ function render()
   end
 
   table.insert(bluetoothChildren, ui.input({
+    key = "selected-bluetooth-" .. selectedAddress,
     value = selectedAddress,
     placeholder = "Device address",
     controlSize = "sm",
@@ -309,6 +312,10 @@ function connectWifi()
 end
 
 function disconnectWifi()
+  if selectedSSID == "" then
+    noctalia.notifyError("Wi-Fi", "Select the active network first.")
+    return
+  end
   run({ "nmcli", "connection", "down", "id", selectedSSID }, function(result)
     wifiStatus = result.exitCode == 0 and "Disconnected" or "Disconnect failed"
     if result.exitCode ~= 0 then
