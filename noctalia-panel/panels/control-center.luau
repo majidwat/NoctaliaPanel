@@ -24,6 +24,7 @@ local bluetoothDeviceList = {}
 local selectedBluetoothAddress = ""
 local ssid = ""
 local password = ""
+local passwordInputRevision = 0
 local networks = ""
 local deviceAddress = ""
 local bluetoothDevices = ""
@@ -97,14 +98,14 @@ local function connectivityCard()
           text = label,
           variant = selectedWifiSSID == network.ssid and "primary" or "ghost",
           controlSize = "sm",
-          width = 270,
+          width = 160,
           contentAlign = "start",
           onClick = function() selectWifiNetwork(network.ssid) end,
         }))
       end
     end
-    table.insert(children, ui.input({ value = ssid, placeholder = "Network name", controlSize = "sm", onChange = "setSSID" }))
-    table.insert(children, ui.input({ value = password, placeholder = "Password (if required)", password = true, controlSize = "sm", onChange = "setPassword" }))
+    table.insert(children, ui.input({ key = "wifi-ssid-" .. selectedWifiSSID, value = ssid, placeholder = "Network name", controlSize = "sm", onChange = "setSSID" }))
+    table.insert(children, ui.input({ key = "wifi-password-" .. tostring(passwordInputRevision), value = password, placeholder = "Password (if required)", password = true, controlSize = "sm", onChange = "setPassword" }))
     table.insert(children, ui.row({ gap = 6 }, {
       ui.button({ text = "Connect", glyph = "wifi", variant = "primary", controlSize = "sm", onClick = "connectWifi" }),
       ui.button({ text = "Forget saved", glyph = "trash-2", variant = "ghost", controlSize = "sm", onClick = "forgetWifi" }),
@@ -494,7 +495,10 @@ function connectWifi()
   end
   run(args, function(r)
     wifiStatus = r.exitCode == 0 and "Connected" or "Connection failed"
-    if r.exitCode == 0 then password = "" end
+    if r.exitCode == 0 then
+      password = ""
+      passwordInputRevision = passwordInputRevision + 1
+    end
   end)
 end
 
