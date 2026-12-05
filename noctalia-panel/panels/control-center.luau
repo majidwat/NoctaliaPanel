@@ -568,10 +568,12 @@ function scanBluetooth()
   end
   noctalia.runAsync("bluetoothctl scan on; sleep 6; bluetoothctl devices; bluetoothctl scan off", function(r)
     bluetoothDeviceList = {}
+    local seen = {}
     if r.exitCode == 0 then
       for line in r.stdout:gmatch("[^\n]+") do
         local address, name = line:match("^Device%s+([%x:]+)%s+(.+)$")
-        if address and name then
+        if address and name and not seen[address] then
+          seen[address] = true
           table.insert(bluetoothDeviceList, { address = address, name = name })
         end
       end
