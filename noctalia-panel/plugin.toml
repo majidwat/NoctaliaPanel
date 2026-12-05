@@ -1,11 +1,11 @@
 id = "majidwat/noctalia-panel"
 name = "NoctaliaPanel"
-version = "0.2.4"
+version = "0.2.5"
 plugin_api = 56
 author = "majidwat"
 license = "MIT"
 icon = "layout-dashboard"
-description = "A compact macOS Ventura-style Control Center with adaptive height, scrolling, and a separate calendar panel."
+description = "A redesigned macOS-inspired Control Center with readable connectivity controls, focus, battery, power, display, sound, and a separate calendar panel."
 
 [[widget]]
 id = "wifi"
@@ -52,9 +52,9 @@ entry = "widgets/notifications.luau"
 [[panel]]
 id = "control-center"
 entry = "panels/control-center.luau"
-width = 370
+width = 430
 height = "content"
-max_height = 560
+max_height = 620
 placement = "floating"
 position = "auto"
 open_near_click = true
