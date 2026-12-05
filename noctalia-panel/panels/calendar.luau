@@ -75,7 +75,6 @@ function render()
       }),
       ui.glyph({ name = "calendar-days", size = 28, color = "secondary" }),
     }),
-    ui.separator({}),
     ui.row({ align = "center", justify = "space_between" }, {
       ui.label({ text = monthName, fontSize = 15, fontWeight = "bold" }),
       ui.row({ gap = 4 }, {
