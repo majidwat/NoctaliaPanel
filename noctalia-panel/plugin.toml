@@ -17,9 +17,6 @@ id = "wifi"
 entry = "panels/wifi.luau"
 width = 390
 height = 520
-placement = "floating"
-position = "auto"
-open_near_click = true
 layer = "follow"
 
 [[widget]]
@@ -32,9 +29,6 @@ id = "bluetooth"
 entry = "panels/bluetooth.luau"
 width = 390
 height = 480
-placement = "floating"
-position = "auto"
-open_near_click = true
 layer = "follow"
 
 [[widget]]
@@ -47,9 +41,6 @@ id = "audio"
 entry = "panels/audio.luau"
 width = 360
 height = 360
-placement = "floating"
-position = "auto"
-open_near_click = true
 layer = "follow"
 
 [[widget]]
@@ -62,9 +53,6 @@ id = "battery"
 entry = "panels/battery.luau"
 width = 360
 height = 390
-placement = "floating"
-position = "auto"
-open_near_click = true
 layer = "follow"
 
 [[widget]]
@@ -77,9 +65,6 @@ id = "brightness"
 entry = "panels/brightness.luau"
 width = 340
 height = 280
-placement = "floating"
-position = "auto"
-open_near_click = true
 layer = "follow"
 
 [[widget]]
@@ -92,9 +77,6 @@ id = "clock"
 entry = "panels/clock.luau"
 width = 360
 height = 430
-placement = "floating"
-position = "auto"
-open_near_click = true
 layer = "follow"
 
 [[widget]]
@@ -107,7 +89,4 @@ id = "notifications"
 entry = "panels/notifications.luau"
 width = 360
 height = 300
-placement = "floating"
-position = "auto"
-open_near_click = true
 layer = "follow"
