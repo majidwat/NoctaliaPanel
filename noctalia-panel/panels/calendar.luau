@@ -45,6 +45,7 @@ function render()
     or { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" }
   local clockFormat = noctalia.getConfig("clock_format") or "24h"
   local showSeconds = noctalia.getConfig("show_seconds") == true
+  noctalia.setUpdateInterval(showSeconds and 1000 or 60000)
   local timePattern
   if clockFormat == "12h" then
     timePattern = showSeconds and "%I:%M:%S %p" or "%I:%M %p"
