@@ -78,7 +78,7 @@ function render()
       local slot = (week - 1) * 7 + weekday
       if slot < startWeekday or day > daysInMonth then
         table.insert(cells, ui.column({ flexGrow = 1, padding = 7 }, {
-          ui.label({ text = " ", fontSize = 12 }),
+          ui.label({ text = " ", fontSize = theme.fontSize or 12 }),
         }))
       else
         table.insert(cells, dayCell(day, day == today))
@@ -94,10 +94,10 @@ function render()
     ui.row({ align = "center", justify = "space_between" }, {
       ui.column({ gap = 2 }, {
         ui.label({ text = os.date(timePattern), fontSize = (theme.titleSize or 17) + 13, fontWeight = "bold", color = theme.text or "on_surface" }),
-        ui.label({ text = os.date("%A, %d %B %Y"), fontSize = 11, color = "secondary" }),
+        ui.label({ text = os.date("%A, %d %B %Y"), fontSize = 11, color = theme.muted or "secondary" }),
       }),
       ui.row({ align = "center", gap = 5 }, {
-        ui.glyph({ name = "calendar-days", size = 26, color = "secondary" }),
+        ui.glyph({ name = "calendar-days", size = theme.iconSize or 26, color = theme.muted or "secondary" }),
         ui.button({ glyph = "settings", variant = "ghost", tooltip = "Plugin settings", onClick = "openPluginSettings" }),
       }),
     }),
