@@ -473,5 +473,9 @@ function openPluginSettings()
   noctalia.openSettings()
 end
 
+function closePreview()
+  panel.close()
+end
+
 noctalia.setUpdateInterval(30000)
 render()
