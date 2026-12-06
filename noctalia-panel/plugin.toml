@@ -1,6 +1,6 @@
 id = "majidwat/noctalia-panel"
 name = "NoctaliaPanel"
-version = "0.5.1"
+version = "0.5.2"
 plugin_api = 56
 author = "majidwat"
 license = "MIT"
@@ -56,7 +56,7 @@ entry = "widgets/bluetooth.luau"
   left = "panel-toggle majidwat/noctalia-panel:control-center"
 
 [[widget]]
-id = "connection-settings"
+id = "connection-settings-widget"
 entry = "widgets/connection-settings.luau"
   [widget.actions]
   left = "panel-toggle majidwat/noctalia-panel:connection-settings"
