@@ -66,7 +66,7 @@ end
 
 local function connectivityCard()
   local children = {
-    ui.label({ text = "Connectivity", fontSize = theme.fontSize or 12, fontWeight = "bold", color = "secondary" }),
+    ui.label({ text = "Connectivity", fontSize = theme.fontSize or 12, fontWeight = "bold", color = theme.muted or "secondary" }),
     settingRow("wifi", "Wi-Fi", wifiStatus, wifiOn, "setWifi"),
     ui.row({ justify = "end" }, {
       ui.button({ text = wifiExpanded and "Hide" or "Details", glyph = wifiExpanded and "chevron-up" or "chevron-down", variant = "ghost", controlSize = "sm", onClick = "toggleWifiDetails" }),
@@ -74,7 +74,7 @@ local function connectivityCard()
   }
   if wifiExpanded then
     table.insert(children, ui.button({ text = "Scan networks", glyph = "radar", variant = "secondary", controlSize = "sm", onClick = "scanWifi" }))
-    if networks ~= "" then table.insert(children, ui.label({ text = networks, fontSize = 10, color = "secondary", maxLines = 4 })) end
+    if networks ~= "" then table.insert(children, ui.label({ text = networks, fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary", maxLines = 4 })) end
     table.insert(children, ui.input({ value = ssid, placeholder = "Network name", controlSize = "sm", onChange = "setSSID" }))
     table.insert(children, ui.input({ value = password, placeholder = "Password", password = true, controlSize = "sm", onChange = "setPassword" }))
     table.insert(children, ui.button({ text = "Join network", variant = "primary", controlSize = "sm", onClick = "connectWifi" }))
@@ -86,7 +86,7 @@ local function connectivityCard()
   }))
   if bluetoothExpanded then
     table.insert(children, ui.button({ text = "Find devices", glyph = "bluetooth-searching", variant = "secondary", controlSize = "sm", onClick = "scanBluetooth" }))
-    if bluetoothDevices ~= "" then table.insert(children, ui.label({ text = bluetoothDevices, fontSize = 10, color = "secondary", maxLines = 4 })) end
+    if bluetoothDevices ~= "" then table.insert(children, ui.label({ text = bluetoothDevices, fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary", maxLines = 4 })) end
     table.insert(children, ui.input({ value = deviceAddress, placeholder = "Device address", controlSize = "sm", onChange = "setDeviceAddress" }))
     table.insert(children, ui.row({ gap = 6 }, {
       ui.button({ text = "Connect", controlSize = "sm", onClick = "connectBluetooth" }),
@@ -101,17 +101,17 @@ local function focusCard()
     ui.row({ align = "center", gap = 9 }, {
       iconBadge("moon", dndOn),
       ui.column({ gap = 2, flexGrow = 1 }, {
-        ui.label({ text = "Focus", fontSize = 13, fontWeight = "bold", maxLines = 1 }),
-        ui.label({ text = dndOn and "Do Not Disturb" or "Off", fontSize = 10, color = "secondary", maxLines = 1 }),
+        ui.label({ text = "Focus", fontSize = (theme.fontSize or 12) + 1, fontWeight = "bold", maxLines = 1 }),
+        ui.label({ text = dndOn and "Do Not Disturb" or "Off", fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary", maxLines = 1 }),
       }),
     }),
     ui.row({ align = "center", justify = "space_between" }, {
-      ui.label({ text = "Do Not Disturb", fontSize = math.max(9, (theme.fontSize or 12) - 1), color = "secondary" }),
+      ui.label({ text = "Do Not Disturb", fontSize = math.max(9, (theme.fontSize or 12) - 1), color = theme.muted or "secondary" }),
       ui.toggle({ checked = dndOn, onChange = "setDnd" }),
     }),
     ui.separator({ color = "outline_variant/0.45" }),
     ui.row({ align = "center", justify = "space_between" }, {
-      ui.label({ text = "Notifications", fontSize = 11, color = "secondary" }),
+      ui.label({ text = "Notifications", fontSize = math.max(9, (theme.fontSize or 12) - 1), color = theme.muted or "secondary" }),
       ui.button({ glyph = "bell-off", text = "Clear", variant = "ghost", controlSize = "sm", onClick = "clearActive" }),
     }),
   })
@@ -122,8 +122,8 @@ local function statusCards()
     ui.row({ align = "center", gap = 10 }, {
       iconBadge("battery-full", batteryAvailable and batteryPercent > 20),
       ui.column({ gap = 2, flexGrow = 1 }, {
-        ui.label({ text = "Battery", fontSize = 12, fontWeight = "bold" }),
-        ui.label({ text = batteryAvailable and batteryStatus or "Unavailable", fontSize = 10, color = "secondary", maxLines = 1 }),
+        ui.label({ text = "Battery", fontSize = theme.fontSize or 12, fontWeight = "bold" }),
+        ui.label({ text = batteryAvailable and batteryStatus or "Unavailable", fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary", maxLines = 1 }),
       }),
     }),
   }
@@ -132,14 +132,14 @@ local function statusCards()
       ui.column({ flexGrow = 1, height = 6, radius = 3, fill = "surface_variant" }, {
         ui.column({ width = tostring(batteryPercent) .. "%", height = 6, radius = 3, fill = "primary" }, {}),
       }),
-      ui.label({ text = tostring(batteryPercent) .. "%", fontSize = 11, fontWeight = "bold" }),
+      ui.label({ text = tostring(batteryPercent) .. "%", fontSize = math.max(9, (theme.fontSize or 12) - 1), fontWeight = "bold" }),
     }))
   end
   return ui.row({ gap = 9 }, {
     card(batteryChildren, { flexGrow = 1 }),
     card({
-      ui.label({ text = "Power Mode", fontSize = 12, fontWeight = "bold" }),
-      ui.label({ text = powerProfile, fontSize = 10, color = "secondary", maxLines = 1 }),
+      ui.label({ text = "Power Mode", fontSize = theme.fontSize or 12, fontWeight = "bold" }),
+      ui.label({ text = powerProfile, fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary", maxLines = 1 }),
       ui.row({ gap = 6 }, {
         ui.button({ text = "Saver", controlSize = "sm", variant = powerProfile == "power-saver" and "primary" or "secondary", onClick = "setSaver" }),
         ui.button({ text = "Balanced", controlSize = "sm", variant = powerProfile == "balanced" and "primary" or "secondary", onClick = "setBalanced" }),
@@ -150,9 +150,9 @@ end
 
 local function sliderCard(title, leftGlyph, rightGlyph, value, onChange, subtitle)
   return card({
-    ui.label({ text = title, fontSize = 11, fontWeight = "bold", color = "secondary" }),
+    ui.label({ text = title, fontSize = math.max(9, (theme.fontSize or 12) - 1), fontWeight = "bold", color = theme.muted or "secondary" }),
     ui.row({ align = "center", gap = 9 }, {
-      ui.glyph({ name = leftGlyph, size = theme.iconSize or 17, color = "secondary" }),
+      ui.glyph({ name = leftGlyph, size = theme.iconSize or 17, color = theme.muted or "secondary" }),
       ui.slider({
         min = 0,
         max = 100,
@@ -161,11 +161,11 @@ local function sliderCard(title, leftGlyph, rightGlyph, value, onChange, subtitl
         flexGrow = 1,
         onChange = onChange,
       }),
-      ui.glyph({ name = rightGlyph, size = 17, color = "secondary" }),
+      ui.glyph({ name = rightGlyph, size = theme.iconSize or 17, color = theme.muted or "secondary" }),
     }),
     ui.row({ align = "center", justify = "space_between" }, {
-      ui.label({ text = subtitle, fontSize = 10, color = "secondary" }),
-      ui.label({ text = tostring(value) .. "%", fontSize = 10, color = "secondary" }),
+      ui.label({ text = subtitle, fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary" }),
+      ui.label({ text = tostring(value) .. "%", fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary" }),
     }),
   })
 end
@@ -176,8 +176,8 @@ local function mediaCard()
     ui.row({ align = "center", gap = 10 }, {
       iconBadge("music", true),
       ui.column({ gap = 2, flexGrow = 1 }, {
-        ui.label({ text = mediaTitle ~= "" and mediaTitle or "Now Playing", fontSize = 12, fontWeight = "bold", maxLines = 1 }),
-        ui.label({ text = mediaArtist, fontSize = 10, color = "secondary", maxLines = 1 }),
+        ui.label({ text = mediaTitle ~= "" and mediaTitle or "Now Playing", fontSize = theme.fontSize or 12, fontWeight = "bold", maxLines = 1 }),
+        ui.label({ text = mediaArtist, fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary", maxLines = 1 }),
       }),
       ui.button({ glyph = "player-skip-back", variant = "ghost", tooltip = "Previous", onClick = "mediaPrevious" }),
       ui.button({
@@ -205,7 +205,7 @@ function render()
     ui.row({ align = "center", justify = "space_between" }, {
       ui.column({ gap = 2 }, {
         ui.label({ text = "Control Center", fontSize = theme.titleSize or 17, fontWeight = "bold", color = theme.text or "on_surface" }),
-        ui.label({ text = "System controls and status", fontSize = 10, color = theme.muted or "secondary" }),
+        ui.label({ text = "System controls and status", fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary" }),
       }),
       ui.button({ glyph = "settings", text = "Theme", variant = "ghost", controlSize = "sm", onClick = "openThemeStudio" }),
     }),
