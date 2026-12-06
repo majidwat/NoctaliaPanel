@@ -264,7 +264,6 @@ function render()
       }),
       ui.row({ gap = 2, align = "center" }, {
         ui.button({ glyph = "settings", variant = "ghost", tooltip = "Plugin settings", onClick = "openPluginSettings" }),
-        ui.button({ glyph = "x", variant = "ghost", tooltip = "Close preview", onClick = "closePreview" }),
       }),
     }),
     ui.scroll({ gap = theme.gap or 10, flexGrow = 1 }, {
@@ -473,9 +472,6 @@ function openPluginSettings()
   noctalia.openSettings()
 end
 
-function closePreview()
-  panel.close()
-end
 
 noctalia.setUpdateInterval(30000)
 render()
