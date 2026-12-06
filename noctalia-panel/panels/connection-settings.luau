@@ -262,7 +262,10 @@ function render()
         themedLabel({ text = "Connection Settings", fontSize = theme.titleSize or 17, fontWeight = "bold", color = theme.text or "on_surface" }),
         themedLabel({ text = "Manage wireless networks and Bluetooth devices", fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary" }),
       }),
-      ui.button({ glyph = "settings", variant = "ghost", tooltip = "Plugin settings", onClick = "openPluginSettings" }),
+      ui.row({ gap = 2, align = "center" }, {
+        ui.button({ glyph = "settings", variant = "ghost", tooltip = "Plugin settings", onClick = "openPluginSettings" }),
+        ui.button({ glyph = "x", variant = "ghost", tooltip = "Close preview", onClick = "closePreview" }),
+      }),
     }),
     ui.scroll({ gap = theme.gap or 10, flexGrow = 1 }, {
       connectionCard(wifiChildren),
