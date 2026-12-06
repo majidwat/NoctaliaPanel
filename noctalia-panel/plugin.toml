@@ -1,6 +1,6 @@
 id = "majidwat/noctalia-panel"
 name = "NoctaliaPanel"
-version = "0.5.0"
+version = "0.5.1"
 plugin_api = 56
 author = "majidwat"
 license = "MIT"
@@ -124,7 +124,7 @@ open_near_click = true
 layer = "follow"
 
 [[widget]]
-id = "theme-studio"
+id = "theme-studio-widget"
 entry = "widgets/theme-studio.luau"
   [widget.actions]
   left = "panel-toggle majidwat/noctalia-panel:theme-studio"
