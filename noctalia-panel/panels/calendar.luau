@@ -133,6 +133,7 @@ function render()
       ui.row({ align = "center", gap = 5 }, {
         themedGlyph({ name = "calendar-days", size = theme.iconSize or 26, color = theme.muted or "secondary" }),
         ui.button({ glyph = "settings", variant = "ghost", tooltip = "Plugin settings", onClick = "openPluginSettings" }),
+        ui.button({ glyph = "x", variant = "ghost", tooltip = "Close preview", onClick = "closePreview" }),
       }),
     }),
     ui.row({ align = "center", justify = "space_between" }, {
