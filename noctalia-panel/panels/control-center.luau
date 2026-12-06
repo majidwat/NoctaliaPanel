@@ -21,6 +21,11 @@ local hasPlayerctl = false
 local mediaTitle = ""
 local mediaArtist = ""
 local mediaStatus = ""
+local theme = noctalia.state.get("theme") or {}
+
+noctalia.state.watch("theme", function(value)
+  if type(value) == "table" then theme = value; render() end
+end)
 
 local function run(argv, callback)
   if not noctalia.commandExists(argv[1]) then
@@ -37,14 +42,14 @@ local function run(argv, callback)
 end
 
 local function card(children, extra)
-  local props = { gap = 10, padding = 14, fill = "surface_container/0.84", border = "outline_variant/0.30", borderWidth = 1, radius = 18 }
+  local props = { gap = theme.gap or 10, padding = theme.padding or 14, fill = theme.card or "surface_container/0.84", border = theme.border or "outline_variant/0.30", borderWidth = 1, radius = theme.cardRadius or 18 }
   if extra then for k, v in pairs(extra) do props[k] = v end end
   return ui.column(props, children)
 end
 
 local function iconBadge(glyph, active)
-  return ui.column({ width = 36, height = 36, radius = 18, fill = active and "primary" or "surface_container_high", align = "center", justify = "center" }, {
-    ui.glyph({ name = glyph, size = 17, color = active and "on_primary" or "on_surface" }),
+  return ui.column({ width = (theme.iconSize or 18) * 2, height = (theme.iconSize or 18) * 2, radius = theme.iconSize or 18, fill = active and "primary" or "surface_container_high", align = "center", justify = "center" }, {
+    ui.glyph({ name = glyph, size = theme.iconSize or 17, color = active and "on_primary" or "on_surface" }),
   })
 end
 
@@ -187,27 +192,37 @@ local function mediaCard()
 end
 
 function render()
-  local topGrid = ui.row({ gap = 10, align = "stretch" }, {
-    connectivityCard(),
-    ui.column({ gap = 10, flexGrow = 1 }, { focusCard() }),
-  })
+  theme = noctalia.state.get("theme") or theme
+  local sections = {
+    connectivity = connectivityCard(),
+    focus = focusCard(),
+    status = statusCards(),
+    brightness = sliderCard("Display", "sun-dim", "sun", brightness, "setBrightness", "Brightness"),
+    sound = sliderCard("Sound", "volume-1", "volume-2", volume, "setVolume", outputStatus),
+    media = mediaCard(),
+  }
   local content = {
     ui.row({ align = "center", justify = "space_between" }, {
       ui.column({ gap = 2 }, {
-        ui.label({ text = "Control Center", fontSize = 17, fontWeight = "bold" }),
-        ui.label({ text = "System controls and status", fontSize = 10, color = "secondary" }),
+        ui.label({ text = "Control Center", fontSize = theme.titleSize or 17, fontWeight = "bold", color = theme.text or "on_surface" }),
+        ui.label({ text = "System controls and status", fontSize = 10, color = theme.muted or "secondary" }),
       }),
-      ui.button({ glyph = "settings", text = "Settings", variant = "ghost", controlSize = "sm", onClick = "openPluginSettings" }),
+      ui.button({ glyph = "settings", text = "Theme", variant = "ghost", controlSize = "sm", onClick = "openThemeStudio" }),
     }),
-    topGrid,
-    statusCards(),
-    sliderCard("Display", "sun-dim", "sun", brightness, "setBrightness", "Brightness"),
-    sliderCard("Sound", "volume-1", "volume-2", volume, "setVolume", outputStatus),
   }
-  local media = mediaCard()
-  if media then table.insert(content, media) end
-  panel.render(ui.column({ gap = 10, padding = 14, flexGrow = 1 }, {
-    ui.scroll({ gap = 10, flexGrow = 1 }, content),
+  local order = theme.order or { "connectivity", "focus", "status", "brightness", "sound", "media" }
+  local added = {}
+  for _, id in ipairs(order) do
+    if sections[id] ~= nil and not added[id] then
+      table.insert(content, sections[id])
+      added[id] = true
+    end
+  end
+  for _, id in ipairs({ "connectivity", "focus", "status", "brightness", "sound", "media" }) do
+    if sections[id] ~= nil and not added[id] then table.insert(content, sections[id]) end
+  end
+  panel.render(ui.column({ gap = theme.gap or 10, padding = theme.padding or 14, fill = theme.panel or "transparent", radius = theme.panelRadius or 0, flexGrow = 1 }, {
+    ui.scroll({ gap = theme.gap or 10, flexGrow = 1 }, content),
   }))
 end
 
@@ -281,6 +296,10 @@ end
 
 function openPluginSettings()
   noctalia.openSettings()
+end
+
+function openThemeStudio()
+  noctalia.togglePanel("majidwat/noctalia-panel:theme-studio")
 end
 
 function onOpen()
@@ -417,5 +436,5 @@ function mediaNext()
   run({ "playerctl", "next" })
 end
 
-noctalia.setUpdateInterval(1000)
+noctalia.setUpdateInterval(3000)
 render()
