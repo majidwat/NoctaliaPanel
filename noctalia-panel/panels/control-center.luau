@@ -339,6 +339,10 @@ function openThemeStudio()
   noctalia.togglePanel("majidwat/noctalia-panel:theme-studio")
 end
 
+function closePreview()
+  panel.close()
+end
+
 function onOpen()
   loadSavedTheme()
   refreshAll()
