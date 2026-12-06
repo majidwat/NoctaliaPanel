@@ -1,12 +1,12 @@
 [[plugin]]
 id = "majidwat/noctalia-panel"
 name = "NoctaliaPanel"
-version = "0.4.0"
+version = "0.5.0"
 author = "majidwat"
 license = "MIT"
 icon = "layout-dashboard"
-description = "Independent Control Center, dedicated Wi-Fi and Bluetooth settings, configurable clock, and calendar panels."
+description = "Independent system panels with a live visual Theme Studio, editable colors, transparency, spacing, sizing, profiles, and drag-reorderable Control Center sections."
 deprecated = false
 plugin_api = 56
-tags = ["panel", "wifi", "bluetooth", "network", "settings", "audio", "battery", "clock", "notifications"]
+tags = ["panel", "theme", "visual-editor", "customization", "wifi", "bluetooth", "network", "settings", "audio", "battery", "clock", "notifications"]
 dependencies = ["NetworkManager (nmcli)", "bluez (bluetoothctl)", "wireplumber (wpctl)", "upower", "brightnessctl", "power-profiles-daemon (powerprofilesctl)"]
