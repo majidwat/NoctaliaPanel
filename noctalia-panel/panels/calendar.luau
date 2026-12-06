@@ -1,4 +1,9 @@
 local monthOffset = 0
+local theme = noctalia.state.get("theme") or {}
+
+noctalia.state.watch("theme", function(value)
+  if type(value) == "table" then theme = value; render() end
+end)
 
 local function dayCell(day, isToday)
   return ui.column({
@@ -6,14 +11,14 @@ local function dayCell(day, isToday)
     justify = "center",
     padding = 7,
     radius = 10,
-    fill = isToday and "primary" or "transparent",
+    fill = isToday and (theme.accent or "primary") or "transparent",
     flexGrow = 1,
   }, {
     ui.label({
       text = tostring(day),
       fontSize = 12,
       fontWeight = isToday and "bold" or "normal",
-      color = isToday and "on_primary" or "on_surface",
+      color = isToday and "on_primary" or (theme.text or "on_surface"),
     }),
   })
 end
@@ -84,10 +89,11 @@ function render()
     if day > daysInMonth then break end
   end
 
-  panel.render(ui.column({ gap = 12, padding = 16 }, {
+  theme = noctalia.state.get("theme") or theme
+  panel.render(ui.column({ gap = theme.gap or 12, padding = theme.padding or 16, fill = theme.panel or "transparent", radius = theme.panelRadius or 0 }, {
     ui.row({ align = "center", justify = "space_between" }, {
       ui.column({ gap = 2 }, {
-        ui.label({ text = os.date(timePattern), fontSize = 30, fontWeight = "bold" }),
+        ui.label({ text = os.date(timePattern), fontSize = (theme.titleSize or 17) + 13, fontWeight = "bold", color = theme.text or "on_surface" }),
         ui.label({ text = os.date("%A, %d %B %Y"), fontSize = 11, color = "secondary" }),
       }),
       ui.row({ align = "center", gap = 5 }, {
@@ -96,7 +102,7 @@ function render()
       }),
     }),
     ui.row({ align = "center", justify = "space_between" }, {
-      ui.label({ text = monthName, fontSize = 15, fontWeight = "bold" }),
+      ui.label({ text = monthName, fontSize = theme.titleSize or 15, fontWeight = "bold", color = theme.text or "on_surface" }),
       ui.row({ gap = 4 }, {
         ui.button({ text = "‹", variant = "ghost", controlSize = "sm", onClick = "previousMonth" }),
         ui.button({ text = "›", variant = "ghost", controlSize = "sm", onClick = "nextMonth" }),
