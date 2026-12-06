@@ -112,16 +112,15 @@ local function colorControl(title, key)
 end
 
 local function sliderControl(title, key, min, max, suffix)
-  return ui.column({ gap = 4 }, {
-    ui.row({ justify = "space_between", align = "center" }, {
-      ui.label({ text = title, fontSize = theme.fontSize, color = theme.text }),
-      ui.label({ text = tostring(theme[key]) .. (suffix or ""), fontSize = 10, color = theme.muted }),
-    }),
+  return ui.row({ key = "slider-" .. key, gap = 10, align = "center", paddingV = 3 }, {
+    ui.label({ text = title, fontSize = theme.fontSize, color = theme.text, width = 158 }),
     ui.slider({
       min = min,
       max = max,
       step = 1,
       value = theme[key],
+      controlSize = "sm",
+      flexGrow = 1,
       onChange = function(value)
         theme[key] = tonumber(value) or theme[key]
         preview()
@@ -131,7 +130,31 @@ local function sliderControl(title, key, min, max, suffix)
         persist()
       end,
     }),
+    ui.label({ text = tostring(theme[key]) .. (suffix or ""), fontSize = 10, color = theme.muted, width = 48, textAlign = "end" }),
   })
+end
+
+local previewPanelIds = {
+  "majidwat/noctalia-panel:control-center",
+  "majidwat/noctalia-panel:connection-settings",
+  "majidwat/noctalia-panel:calendar",
+}
+
+function openPreviewPanels()
+  local index = 1
+  local function openNext()
+    local panelId = previewPanelIds[index]
+    if not panelId then return end
+    noctalia.runAsync({ "noctalia", "msg", "panel-open", panelId }, function(result)
+      if result.exitCode ~= 0 then
+        noctalia.notifyError("Theme Studio preview", result.stderr or ("Could not open " .. panelId))
+        return
+      end
+      index = index + 1
+      openNext()
+    end)
+  end
+  openNext()
 end
 
 local function orderLabel(id)
@@ -272,7 +295,11 @@ function render()
       colorControl("Borders", "border"),
     }))
   elseif selectedTab == "layout" then
-    table.insert(body, section("Dimensions and spacing", "Fine-tune the panel density and component scale.", {
+    table.insert(body, ui.column({ gap = 7 }, {
+      ui.column({ gap = 2 }, {
+        ui.label({ text = "Dimensions and spacing", fontSize = theme.titleSize, fontWeight = "bold", color = theme.text }),
+        ui.label({ text = "Compact controls · changes update the open panels live", fontSize = 10, color = theme.muted }),
+      }),
       sliderControl("Panel corner radius", "panelRadius", 0, 36, " px"),
       sliderControl("Card corner radius", "cardRadius", 0, 30, " px"),
       sliderControl("Inner padding", "padding", 6, 28, " px"),
@@ -281,7 +308,14 @@ function render()
       sliderControl("Heading font size", "titleSize", 12, 26, " px"),
       sliderControl("Icon size", "iconSize", 12, 32, " px"),
     }))
-    table.insert(body, section("Control Center order", "Drag the grip or use the arrow buttons to reorder sections.", orderEditor()))
+    table.insert(body, ui.separator({ color = theme.border, spacing = 5 }))
+    table.insert(body, ui.column({ gap = 8 }, {
+      ui.column({ gap = 2 }, {
+        ui.label({ text = "Control Center order", fontSize = theme.titleSize, fontWeight = "bold", color = theme.text }),
+        ui.label({ text = "Drag the grip or use the arrows to reorder sections.", fontSize = 10, color = theme.muted }),
+      }),
+      table.unpack(orderEditor()),
+    }))
   else
     local names = {}
     for name in pairs(profiles) do table.insert(names, name) end
@@ -314,6 +348,7 @@ function render()
         ui.label({ text = "Visual editor · live preview", fontSize = 10, color = theme.muted }),
       }),
       ui.row({ gap = 4 }, {
+        ui.button({ glyph = "panels-top-left", text = "Previews", variant = "ghost", controlSize = "sm", tooltip = "Open all live panel previews", onClick = "openPreviewPanels" }),
         ui.button({ glyph = "rotate-ccw", text = "Reset", variant = "ghost", controlSize = "sm", onClick = "resetTheme" }),
         ui.button({ glyph = "check", text = "Apply", variant = "primary", controlSize = "sm", onClick = "persist" }),
       }),
@@ -336,6 +371,7 @@ function onOpen()
   loadData()
   noctalia.state.set("theme", theme)
   render()
+  openPreviewPanels()
 end
 
 function update()
