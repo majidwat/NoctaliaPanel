@@ -161,6 +161,10 @@ function openPluginSettings()
   noctalia.openSettings()
 end
 
+function closePreview()
+  panel.close()
+end
+
 function onOpen()
   loadSavedTheme()
   render()
