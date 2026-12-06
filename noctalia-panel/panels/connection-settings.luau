@@ -9,6 +9,11 @@ local activeConnection = ""
 local selectedAddress = ""
 local password = ""
 local passwordRevision = 0
+local theme = noctalia.state.get("theme") or {}
+
+noctalia.state.watch("theme", function(value)
+  if type(value) == "table" then theme = value; render() end
+end)
 
 local function run(argv, callback)
   if not noctalia.commandExists(argv[1]) then
@@ -84,24 +89,24 @@ end
 
 local function sectionTitle(title, glyph, status)
   return ui.row({ align = "center", gap = 9 }, {
-    ui.column({ width = 34, height = 34, radius = 17, fill = "surface_container_high", align = "center", justify = "center" }, {
-      ui.glyph({ name = glyph, size = 17, color = "on_surface" }),
+    ui.column({ width = 34, height = 34, radius = 17, fill = theme.card or "surface_container_high", align = "center", justify = "center" }, {
+      ui.glyph({ name = glyph, size = 17, color = theme.text or "on_surface" }),
     }),
     ui.column({ gap = 2, flexGrow = 1 }, {
       ui.label({ text = title, fontSize = 13, fontWeight = "bold" }),
-      ui.label({ text = status, fontSize = 10, color = "secondary", maxLines = 1 }),
+      ui.label({ text = status, fontSize = 10, color = theme.muted or "secondary", maxLines = 1 }),
     }),
   })
 end
 
 local function connectionCard(children)
   return ui.column({
-    gap = 10,
-    padding = 14,
-    fill = "surface_container/0.84",
-    border = "outline_variant/0.30",
+    gap = theme.gap or 10,
+    padding = theme.padding or 14,
+    fill = theme.card or "surface_container/0.84",
+    border = theme.border or "outline_variant/0.30",
     borderWidth = 1,
-    radius = 18,
+    radius = theme.cardRadius or 18,
   }, children)
 end
 
@@ -216,15 +221,16 @@ function render()
     ui.button({ text = "Disconnect", variant = "ghost", controlSize = "sm", onClick = "disconnectBluetooth" }),
   }))
 
-  panel.render(ui.column({ gap = 12, padding = 14, flexGrow = 1 }, {
+  theme = noctalia.state.get("theme") or theme
+  panel.render(ui.column({ gap = theme.gap or 12, padding = theme.padding or 14, fill = theme.panel or "transparent", radius = theme.panelRadius or 0, flexGrow = 1 }, {
     ui.row({ align = "center", justify = "space_between" }, {
       ui.column({ gap = 2 }, {
-        ui.label({ text = "Connection Settings", fontSize = 17, fontWeight = "bold" }),
+        ui.label({ text = "Connection Settings", fontSize = theme.titleSize or 17, fontWeight = "bold", color = theme.text or "on_surface" }),
         ui.label({ text = "Manage wireless networks and Bluetooth devices", fontSize = 10, color = "secondary" }),
       }),
       ui.button({ glyph = "settings", variant = "ghost", tooltip = "Plugin settings", onClick = "openPluginSettings" }),
     }),
-    ui.scroll({ gap = 10, flexGrow = 1 }, {
+    ui.scroll({ gap = theme.gap or 10, flexGrow = 1 }, {
       connectionCard(wifiChildren),
       connectionCard(bluetoothChildren),
     }),
