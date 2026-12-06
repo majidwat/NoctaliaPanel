@@ -241,7 +241,10 @@ function render()
         themedLabel({ text = "Control Center", fontSize = theme.titleSize or 17, fontWeight = "bold", color = theme.text or "on_surface" }),
         themedLabel({ text = "System controls and status", fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary" }),
       }),
-      ui.button({ glyph = "settings", text = "Theme", variant = "ghost", controlSize = "sm", onClick = "openThemeStudio" }),
+      ui.row({ gap = 2, align = "center" }, {
+        ui.button({ glyph = "settings", text = "Theme", variant = "ghost", controlSize = "sm", onClick = "openThemeStudio" }),
+        ui.button({ glyph = "x", variant = "ghost", controlSize = "sm", tooltip = "Close preview", onClick = "closePreview" }),
+      }),
     }),
   }
   local order = theme.order or { "connectivity", "focus", "status", "brightness", "sound", "media" }
