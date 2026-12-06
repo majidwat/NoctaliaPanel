@@ -348,7 +348,7 @@ function render()
         ui.label({ text = "Visual editor · live preview", fontSize = 10, color = theme.muted }),
       }),
       ui.row({ gap = 4 }, {
-        ui.button({ glyph = "panels-top-left", text = "Previews", variant = "ghost", controlSize = "sm", tooltip = "Open all live panel previews", onClick = "openPreviewPanels" }),
+        ui.button({ glyph = "layout-grid", text = "Previews", variant = "ghost", controlSize = "sm", tooltip = "Open all live panel previews", onClick = "openPreviewPanels" }),
         ui.button({ glyph = "rotate-ccw", text = "Reset", variant = "ghost", controlSize = "sm", onClick = "resetTheme" }),
         ui.button({ glyph = "check", text = "Apply", variant = "primary", controlSize = "sm", onClick = "persist" }),
       }),
