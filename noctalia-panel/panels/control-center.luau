@@ -23,6 +23,25 @@ local mediaArtist = ""
 local mediaStatus = ""
 local theme = noctalia.state.get("theme") or {}
 
+local function loadSavedTheme()
+  local shared = noctalia.state.get("theme")
+  if type(shared) == "table" and next(shared) ~= nil then
+    theme = shared
+    return
+  end
+  local dir = noctalia.pluginDataDir()
+  local raw = dir and noctalia.readFile(dir .. "/theme-studio.json") or nil
+  if raw then
+    local ok, decoded = pcall(noctalia.json.decode, raw)
+    if ok and type(decoded) == "table" and type(decoded.theme) == "table" then
+      theme = decoded.theme
+      noctalia.state.set("theme", theme)
+    end
+  end
+end
+
+loadSavedTheme()
+
 noctalia.state.watch("theme", function(value)
   if type(value) == "table" then theme = value; render() end
 end)
@@ -303,6 +322,7 @@ function openThemeStudio()
 end
 
 function onOpen()
+  loadSavedTheme()
   refreshAll()
 end
 
