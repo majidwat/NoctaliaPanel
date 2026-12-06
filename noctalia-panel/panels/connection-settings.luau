@@ -30,6 +30,21 @@ end
 
 loadSavedTheme()
 
+local nativeLabel = ui.label
+local nativeGlyph = ui.glyph
+
+local function themedLabel(props)
+  if props.color == nil then props.color = theme.text or "on_surface" end
+  if props.fontSize == nil then props.fontSize = theme.fontSize or 12 end
+  return nativeLabel(props)
+end
+
+local function themedGlyph(props)
+  if props.color == nil then props.color = theme.text or "on_surface" end
+  if props.size == nil then props.size = theme.iconSize or 17 end
+  return nativeGlyph(props)
+end
+
 noctalia.state.watch("theme", function(value)
   if type(value) == "table" then theme = value; render() end
 end)
@@ -109,11 +124,11 @@ end
 local function sectionTitle(title, glyph, status)
   return ui.row({ align = "center", gap = 9 }, {
     ui.column({ width = 34, height = 34, radius = 17, fill = theme.card or "surface_container_high", align = "center", justify = "center" }, {
-      ui.glyph({ name = glyph, size = theme.iconSize or 17, color = theme.text or "on_surface" }),
+      themedGlyph({ name = glyph, size = theme.iconSize or 17, color = theme.text or "on_surface" }),
     }),
     ui.column({ gap = 2, flexGrow = 1 }, {
-      ui.label({ text = title, fontSize = (theme.fontSize or 12) + 1, fontWeight = "bold" }),
-      ui.label({ text = status, fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary", maxLines = 1 }),
+      themedLabel({ text = title, fontSize = (theme.fontSize or 12) + 1, fontWeight = "bold" }),
+      themedLabel({ text = status, fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary", maxLines = 1 }),
     }),
   })
 end
@@ -133,7 +148,7 @@ function render()
   local wifiChildren = {
     sectionTitle("Wi-Fi", "wifi", wifiStatus),
     ui.row({ align = "center", justify = "space_between" }, {
-      ui.label({ text = "Wireless networking", fontSize = math.max(9, (theme.fontSize or 12) - 1), color = theme.muted or "secondary" }),
+      themedLabel({ text = "Wireless networking", fontSize = math.max(9, (theme.fontSize or 12) - 1), color = theme.muted or "secondary" }),
       ui.toggle({ checked = wifiOn, onChange = "setWifi" }),
     }),
     ui.row({ gap = 7 }, {
@@ -143,7 +158,7 @@ function render()
   }
 
   if #wifiNetworks > 0 then
-    table.insert(wifiChildren, ui.label({ text = "Available networks", fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary" }))
+    table.insert(wifiChildren, themedLabel({ text = "Available networks", fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary" }))
     for index, network in ipairs(wifiNetworks) do
       if index > 10 then
         break
@@ -194,7 +209,7 @@ function render()
   local bluetoothChildren = {
     sectionTitle("Bluetooth", "bluetooth", bluetoothStatus),
     ui.row({ align = "center", justify = "space_between" }, {
-      ui.label({ text = "Bluetooth radio", fontSize = math.max(9, (theme.fontSize or 12) - 1), color = theme.muted or "secondary" }),
+      themedLabel({ text = "Bluetooth radio", fontSize = math.max(9, (theme.fontSize or 12) - 1), color = theme.muted or "secondary" }),
       ui.toggle({ checked = bluetoothOn, onChange = "setBluetooth" }),
     }),
     ui.button({
@@ -207,7 +222,7 @@ function render()
   }
 
   if #bluetoothDevices > 0 then
-    table.insert(bluetoothChildren, ui.label({ text = "Discovered devices", fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary" }))
+    table.insert(bluetoothChildren, themedLabel({ text = "Discovered devices", fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary" }))
     for index, device in ipairs(bluetoothDevices) do
       if index > 10 then
         break
@@ -244,8 +259,8 @@ function render()
   panel.render(ui.column({ gap = theme.gap or 12, padding = theme.padding or 14, fill = theme.panel or "transparent", radius = theme.panelRadius or 0, flexGrow = 1 }, {
     ui.row({ align = "center", justify = "space_between" }, {
       ui.column({ gap = 2 }, {
-        ui.label({ text = "Connection Settings", fontSize = theme.titleSize or 17, fontWeight = "bold", color = theme.text or "on_surface" }),
-        ui.label({ text = "Manage wireless networks and Bluetooth devices", fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary" }),
+        themedLabel({ text = "Connection Settings", fontSize = theme.titleSize or 17, fontWeight = "bold", color = theme.text or "on_surface" }),
+        themedLabel({ text = "Manage wireless networks and Bluetooth devices", fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary" }),
       }),
       ui.button({ glyph = "settings", variant = "ghost", tooltip = "Plugin settings", onClick = "openPluginSettings" }),
     }),
