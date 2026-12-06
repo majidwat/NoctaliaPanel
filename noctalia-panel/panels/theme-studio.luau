@@ -12,7 +12,6 @@ local defaults = {
   fontSize = 12,
   titleSize = 17,
   iconSize = 18,
-  cardOpacity = 86,
   order = { "connectivity", "focus", "status", "brightness", "sound", "media" },
 }
 local theme = {}
@@ -68,11 +67,6 @@ end
 local function preview()
   noctalia.state.set("theme", theme)
   render()
-end
-
-local function updateValue(key, value)
-  theme[key] = value
-  preview()
 end
 
 local function section(title, subtitle, children)
@@ -155,6 +149,7 @@ end
 local function orderEditor()
   local rows = {}
   for index, id in ipairs(theme.order) do
+    local itemIndex = index
     table.insert(rows, ui.dropZone({
       key = "order-gap-" .. tostring(index),
       accepts = { "theme-section" },
@@ -175,8 +170,8 @@ local function orderEditor()
         tooltip = "Drag to reorder",
       }, { ui.glyph({ name = "grip-vertical", size = 16, color = theme.muted }) }),
       ui.label({ text = orderLabel(id), color = theme.text, fontSize = theme.fontSize, flexGrow = 1 }),
-      ui.button({ glyph = "chevron-up", variant = "ghost", controlSize = "sm", enabled = index > 1, onClick = function() moveSection(index, -1) end }),
-      ui.button({ glyph = "chevron-down", variant = "ghost", controlSize = "sm", enabled = index < #theme.order, onClick = function() moveSection(index, 1) end }),
+      ui.button({ glyph = "chevron-up", variant = "ghost", controlSize = "sm", enabled = index > 1, onClick = function() moveSection(itemIndex, -1) end }),
+      ui.button({ glyph = "chevron-down", variant = "ghost", controlSize = "sm", enabled = index < #theme.order, onClick = function() moveSection(itemIndex, 1) end }),
     }))
   end
   table.insert(rows, ui.dropZone({
