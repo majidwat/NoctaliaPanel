@@ -2,12 +2,13 @@
 
 Independent, widget-anchored panels for Noctalia Shell **v5.6.0**.
 
-The plugin provides three panels:
+The plugin provides four panels:
 - **Control Center** — system status, focus, display brightness, audio, battery/power, notifications, and optional media controls.
 - **Connection Settings** — a dedicated Wi-Fi and Bluetooth management panel.
 - **Calendar** — a navigable monthly calendar with configurable clock display.
+- **Theme Studio** — a live visual editor for colors, transparency, spacing, sizing, profiles, and Control Center section ordering.
 
-The plugin also provides a dedicated **Connections** bar widget. Add it from Noctalia's Add Widget picker to place a network icon on the bar. Clicking it opens the Wi-Fi and Bluetooth settings panel.
+The plugin also provides dedicated **Connections** and **Theme Studio** bar widgets. Add it from Noctalia's Add Widget picker to place a network icon on the bar. Clicking it opens the Wi-Fi and Bluetooth settings panel.
 
 NoctaliaPanel adds native plugin preferences for 12/24-hour time, seconds visibility, calendar week start, and media-card visibility. The Control Center and calendar include a settings button that opens the plugin's native settings page.
 
