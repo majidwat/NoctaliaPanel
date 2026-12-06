@@ -134,28 +134,6 @@ local function sliderControl(title, key, min, max, suffix)
   })
 end
 
-local previewPanelIds = {
-  "majidwat/noctalia-panel:control-center",
-  "majidwat/noctalia-panel:connection-settings",
-  "majidwat/noctalia-panel:calendar",
-}
-
-function openPreviewPanels()
-  local index = 1
-  local function openNext()
-    local panelId = previewPanelIds[index]
-    if not panelId then return end
-    noctalia.runAsync({ "noctalia", "msg", "panel-open", panelId }, function(result)
-      if result.exitCode ~= 0 then
-        noctalia.notifyError("Theme Studio preview", result.stderr or ("Could not open " .. panelId))
-        return
-      end
-      index = index + 1
-      openNext()
-    end)
-  end
-  openNext()
-end
 
 local function orderLabel(id)
   local labels = {
@@ -348,9 +326,9 @@ function render()
         ui.label({ text = "Visual editor · live preview", fontSize = 10, color = theme.muted }),
       }),
       ui.row({ gap = 4 }, {
-        ui.button({ glyph = "layout-grid", text = "Previews", variant = "ghost", controlSize = "sm", tooltip = "Open all live panel previews", onClick = "openPreviewPanels" }),
         ui.button({ glyph = "rotate-ccw", text = "Reset", variant = "ghost", controlSize = "sm", onClick = "resetTheme" }),
         ui.button({ glyph = "check", text = "Apply", variant = "primary", controlSize = "sm", onClick = "persist" }),
+        ui.button({ glyph = "x", variant = "ghost", controlSize = "sm", tooltip = "Close Theme Studio", onClick = "closeStudio" }),
       }),
     }),
     tabs,
@@ -371,7 +349,10 @@ function onOpen()
   loadData()
   noctalia.state.set("theme", theme)
   render()
-  openPreviewPanels()
+end
+
+function closeStudio()
+  panel.close()
 end
 
 function update()
