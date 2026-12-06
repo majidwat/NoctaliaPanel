@@ -90,11 +90,11 @@ end
 local function sectionTitle(title, glyph, status)
   return ui.row({ align = "center", gap = 9 }, {
     ui.column({ width = 34, height = 34, radius = 17, fill = theme.card or "surface_container_high", align = "center", justify = "center" }, {
-      ui.glyph({ name = glyph, size = 17, color = theme.text or "on_surface" }),
+      ui.glyph({ name = glyph, size = theme.iconSize or 17, color = theme.text or "on_surface" }),
     }),
     ui.column({ gap = 2, flexGrow = 1 }, {
-      ui.label({ text = title, fontSize = 13, fontWeight = "bold" }),
-      ui.label({ text = status, fontSize = 10, color = theme.muted or "secondary", maxLines = 1 }),
+      ui.label({ text = title, fontSize = (theme.fontSize or 12) + 1, fontWeight = "bold" }),
+      ui.label({ text = status, fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary", maxLines = 1 }),
     }),
   })
 end
@@ -114,7 +114,7 @@ function render()
   local wifiChildren = {
     sectionTitle("Wi-Fi", "wifi", wifiStatus),
     ui.row({ align = "center", justify = "space_between" }, {
-      ui.label({ text = "Wireless networking", fontSize = 11, color = "secondary" }),
+      ui.label({ text = "Wireless networking", fontSize = math.max(9, (theme.fontSize or 12) - 1), color = theme.muted or "secondary" }),
       ui.toggle({ checked = wifiOn, onChange = "setWifi" }),
     }),
     ui.row({ gap = 7 }, {
