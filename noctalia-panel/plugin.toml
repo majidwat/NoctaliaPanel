@@ -95,22 +95,24 @@ entry = "widgets/notifications.luau"
 id = "control-center"
 entry = "panels/control-center.luau"
 width = 430
-height = "content"
-max_height = 620
+height = 620
 placement = "floating"
-position = "auto"
-open_near_click = true
+position = "top_left"
+open_near_click = false
+dismiss_on_outside_click = false
+persistent = true
 layer = "follow"
 
 [[panel]]
 id = "connection-settings"
 entry = "panels/connection-settings.luau"
 width = 390
-height = "content"
-max_height = 620
+height = 620
 placement = "floating"
-position = "auto"
-open_near_click = true
+position = "top_right"
+open_near_click = false
+dismiss_on_outside_click = false
+persistent = true
 layer = "follow"
 
 [[panel]]
@@ -119,8 +121,10 @@ entry = "panels/calendar.luau"
 width = 340
 height = 430
 placement = "floating"
-position = "auto"
-open_near_click = true
+position = "bottom_right"
+open_near_click = false
+dismiss_on_outside_click = false
+persistent = true
 layer = "follow"
 
 [[widget]]
