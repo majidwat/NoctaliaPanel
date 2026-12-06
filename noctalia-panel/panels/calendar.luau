@@ -20,6 +20,21 @@ end
 
 loadSavedTheme()
 
+local nativeLabel = ui.label
+local nativeGlyph = ui.glyph
+
+local function themedLabel(props)
+  if props.color == nil then props.color = theme.text or "on_surface" end
+  if props.fontSize == nil then props.fontSize = theme.fontSize or 12 end
+  return nativeLabel(props)
+end
+
+local function themedGlyph(props)
+  if props.color == nil then props.color = theme.text or "on_surface" end
+  if props.size == nil then props.size = theme.iconSize or 17 end
+  return nativeGlyph(props)
+end
+
 noctalia.state.watch("theme", function(value)
   if type(value) == "table" then theme = value; render() end
 end)
@@ -33,7 +48,7 @@ local function dayCell(day, isToday)
     fill = isToday and (theme.accent or "primary") or "transparent",
     flexGrow = 1,
   }, {
-    ui.label({
+    themedLabel({
       text = tostring(day),
       fontSize = theme.fontSize or 12,
       fontWeight = isToday and "bold" or "normal",
@@ -80,7 +95,7 @@ function render()
 
   local weekdayCells = {}
   for _, weekdayName in ipairs(weekdays) do
-    table.insert(weekdayCells, ui.label({
+    table.insert(weekdayCells, themedLabel({
       text = weekdayName,
       fontSize = math.max(8, (theme.fontSize or 12) - 2),
       color = theme.muted or "secondary",
@@ -97,7 +112,7 @@ function render()
       local slot = (week - 1) * 7 + weekday
       if slot < startWeekday or day > daysInMonth then
         table.insert(cells, ui.column({ flexGrow = 1, padding = 7 }, {
-          ui.label({ text = " ", fontSize = theme.fontSize or 12 }),
+          themedLabel({ text = " ", fontSize = theme.fontSize or 12 }),
         }))
       else
         table.insert(cells, dayCell(day, day == today))
@@ -112,16 +127,16 @@ function render()
   panel.render(ui.column({ gap = theme.gap or 12, padding = theme.padding or 16, fill = theme.panel or "transparent", radius = theme.panelRadius or 0 }, {
     ui.row({ align = "center", justify = "space_between" }, {
       ui.column({ gap = 2 }, {
-        ui.label({ text = os.date(timePattern), fontSize = (theme.titleSize or 17) + 13, fontWeight = "bold", color = theme.text or "on_surface" }),
-        ui.label({ text = os.date("%A, %d %B %Y"), fontSize = 11, color = theme.muted or "secondary" }),
+        themedLabel({ text = os.date(timePattern), fontSize = (theme.titleSize or 17) + 13, fontWeight = "bold", color = theme.text or "on_surface" }),
+        themedLabel({ text = os.date("%A, %d %B %Y"), fontSize = 11, color = theme.muted or "secondary" }),
       }),
       ui.row({ align = "center", gap = 5 }, {
-        ui.glyph({ name = "calendar-days", size = theme.iconSize or 26, color = theme.muted or "secondary" }),
+        themedGlyph({ name = "calendar-days", size = theme.iconSize or 26, color = theme.muted or "secondary" }),
         ui.button({ glyph = "settings", variant = "ghost", tooltip = "Plugin settings", onClick = "openPluginSettings" }),
       }),
     }),
     ui.row({ align = "center", justify = "space_between" }, {
-      ui.label({ text = monthName, fontSize = theme.titleSize or 15, fontWeight = "bold", color = theme.text or "on_surface" }),
+      themedLabel({ text = monthName, fontSize = theme.titleSize or 15, fontWeight = "bold", color = theme.text or "on_surface" }),
       ui.row({ gap = 4 }, {
         ui.button({ text = "‹", variant = "ghost", controlSize = "sm", onClick = "previousMonth" }),
         ui.button({ text = "›", variant = "ghost", controlSize = "sm", onClick = "nextMonth" }),
