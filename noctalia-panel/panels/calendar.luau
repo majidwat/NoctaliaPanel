@@ -16,7 +16,7 @@ local function dayCell(day, isToday)
   }, {
     ui.label({
       text = tostring(day),
-      fontSize = 12,
+      fontSize = theme.fontSize or 12,
       fontWeight = isToday and "bold" or "normal",
       color = isToday and "on_primary" or (theme.text or "on_surface"),
     }),
@@ -63,8 +63,8 @@ function render()
   for _, weekdayName in ipairs(weekdays) do
     table.insert(weekdayCells, ui.label({
       text = weekdayName,
-      fontSize = 10,
-      color = "secondary",
+      fontSize = math.max(8, (theme.fontSize or 12) - 2),
+      color = theme.muted or "secondary",
       width = 34,
       textAlign = "center",
     }))
