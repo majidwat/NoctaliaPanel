@@ -10,7 +10,24 @@ A standalone plugin for Noctalia Shell **v5.6.0**. All UI and behavior live in t
 | **Connection Settings** | Dedicated Wi-Fi network scanning, network selection, password-based connection, active-profile disconnect, Bluetooth discovery, pairing/trusting, connect, and disconnect |
 | **Calendar** | Monthly calendar navigation, configurable first weekday, and configurable clock display |
 
-The panels are independent plugin-owned surfaces. The Connections bar widget opens the dedicated Connection Settings panel; the other system widgets open the Control Center, and the clock opens the calendar.
+The panels are independent plugin-owned surfaces. Theme Studio is a fourth panel dedicated to visual customization. The Connections bar widget opens the dedicated Connection Settings panel; the other system widgets open the Control Center, and the clock opens the calendar.
+
+## Visual Theme Studio
+
+Add the **Theme Studio** widget from Noctalia’s Add Widget picker, or open its panel with:
+
+~~~sh
+noctalia msg panel-toggle majidwat/noctalia-panel:theme-studio
+~~~
+
+The visual editor provides:
+- Live color editing for panel surfaces, cards, text, secondary text, accent, and borders.
+- Alpha transparency controls through the native color picker.
+- Sliders for panel/card corner radius, padding, spacing, body and heading sizes, and icon scale.
+- Drag-and-drop ordering of Control Center sections, with arrow controls as an alternative.
+- Named theme profiles, persistent storage across plugin updates, and reset/apply actions.
+
+The editor previews changes immediately and persists them in the plugin data directory. Theme state is shared with the plugin’s panels; Control Center section order is configurable. Panel surface dimensions remain host-owned by Noctalia’s panel manifest and cannot be resized live by a plugin.
 
 ## Native plugin settings
 
