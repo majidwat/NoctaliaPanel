@@ -124,7 +124,7 @@ function render()
   }
 
   if #wifiNetworks > 0 then
-    table.insert(wifiChildren, ui.label({ text = "Available networks", fontSize = 10, color = "secondary" }))
+    table.insert(wifiChildren, ui.label({ text = "Available networks", fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary" }))
     for index, network in ipairs(wifiNetworks) do
       if index > 10 then
         break
@@ -175,7 +175,7 @@ function render()
   local bluetoothChildren = {
     sectionTitle("Bluetooth", "bluetooth", bluetoothStatus),
     ui.row({ align = "center", justify = "space_between" }, {
-      ui.label({ text = "Bluetooth radio", fontSize = 11, color = "secondary" }),
+      ui.label({ text = "Bluetooth radio", fontSize = math.max(9, (theme.fontSize or 12) - 1), color = theme.muted or "secondary" }),
       ui.toggle({ checked = bluetoothOn, onChange = "setBluetooth" }),
     }),
     ui.button({
@@ -188,7 +188,7 @@ function render()
   }
 
   if #bluetoothDevices > 0 then
-    table.insert(bluetoothChildren, ui.label({ text = "Discovered devices", fontSize = 10, color = "secondary" }))
+    table.insert(bluetoothChildren, ui.label({ text = "Discovered devices", fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary" }))
     for index, device in ipairs(bluetoothDevices) do
       if index > 10 then
         break
@@ -226,7 +226,7 @@ function render()
     ui.row({ align = "center", justify = "space_between" }, {
       ui.column({ gap = 2 }, {
         ui.label({ text = "Connection Settings", fontSize = theme.titleSize or 17, fontWeight = "bold", color = theme.text or "on_surface" }),
-        ui.label({ text = "Manage wireless networks and Bluetooth devices", fontSize = 10, color = "secondary" }),
+        ui.label({ text = "Manage wireless networks and Bluetooth devices", fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary" }),
       }),
       ui.button({ glyph = "settings", variant = "ghost", tooltip = "Plugin settings", onClick = "openPluginSettings" }),
     }),
