@@ -48,8 +48,8 @@ local function card(children, extra)
 end
 
 local function iconBadge(glyph, active)
-  return ui.column({ width = (theme.iconSize or 18) * 2, height = (theme.iconSize or 18) * 2, radius = theme.iconSize or 18, fill = active and "primary" or "surface_container_high", align = "center", justify = "center" }, {
-    ui.glyph({ name = glyph, size = theme.iconSize or 17, color = active and "on_primary" or "on_surface" }),
+  return ui.column({ width = (theme.iconSize or 18) * 2, height = (theme.iconSize or 18) * 2, radius = theme.iconSize or 18, fill = active and (theme.accent or "primary") or (theme.card or "surface_container_high"), align = "center", justify = "center" }, {
+    ui.glyph({ name = glyph, size = theme.iconSize or 17, color = active and "on_primary" or (theme.text or "on_surface") }),
   })
 end
 
@@ -57,8 +57,8 @@ local function settingRow(glyph, title, status, checked, callback)
   return ui.row({ gap = 10, align = "center" }, {
     iconBadge(glyph, checked),
     ui.column({ gap = 2, flexGrow = 1 }, {
-      ui.label({ text = title, fontSize = 13, fontWeight = "bold", maxLines = 1 }),
-      ui.label({ text = status, fontSize = 10, color = "secondary", maxLines = 1 }),
+      ui.label({ text = title, fontSize = (theme.fontSize or 12) + 1, fontWeight = "bold", maxLines = 1 }),
+      ui.label({ text = status, fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary", maxLines = 1 }),
     }),
     ui.toggle({ checked = checked, onChange = callback }),
   })
@@ -66,7 +66,7 @@ end
 
 local function connectivityCard()
   local children = {
-    ui.label({ text = "Connectivity", fontSize = 12, fontWeight = "bold", color = "secondary" }),
+    ui.label({ text = "Connectivity", fontSize = theme.fontSize or 12, fontWeight = "bold", color = "secondary" }),
     settingRow("wifi", "Wi-Fi", wifiStatus, wifiOn, "setWifi"),
     ui.row({ justify = "end" }, {
       ui.button({ text = wifiExpanded and "Hide" or "Details", glyph = wifiExpanded and "chevron-up" or "chevron-down", variant = "ghost", controlSize = "sm", onClick = "toggleWifiDetails" }),
@@ -106,7 +106,7 @@ local function focusCard()
       }),
     }),
     ui.row({ align = "center", justify = "space_between" }, {
-      ui.label({ text = "Do Not Disturb", fontSize = 11, color = "secondary" }),
+      ui.label({ text = "Do Not Disturb", fontSize = math.max(9, (theme.fontSize or 12) - 1), color = "secondary" }),
       ui.toggle({ checked = dndOn, onChange = "setDnd" }),
     }),
     ui.separator({ color = "outline_variant/0.45" }),
@@ -152,7 +152,7 @@ local function sliderCard(title, leftGlyph, rightGlyph, value, onChange, subtitl
   return card({
     ui.label({ text = title, fontSize = 11, fontWeight = "bold", color = "secondary" }),
     ui.row({ align = "center", gap = 9 }, {
-      ui.glyph({ name = leftGlyph, size = 17, color = "secondary" }),
+      ui.glyph({ name = leftGlyph, size = theme.iconSize or 17, color = "secondary" }),
       ui.slider({
         min = 0,
         max = 100,
