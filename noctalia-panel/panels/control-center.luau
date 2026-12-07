@@ -76,190 +76,214 @@ local function run(argv, callback)
 end
 
 local function card(children, extra)
-  local props = { gap = theme.gap or 10, padding = theme.padding or 14, fill = theme.card or "surface_container/0.84", border = theme.border or "outline_variant/0.30", borderWidth = 1, radius = theme.cardRadius or 18 }
+  local props = {
+    gap = theme.gap or 10,
+    padding = theme.padding or 14,
+    fill = theme.card or "surface_container/0.84",
+    border = theme.border or "outline_variant/0.30",
+    borderWidth = 1,
+    radius = theme.cardRadius or 18,
+  }
   if extra then for k, v in pairs(extra) do props[k] = v end end
   return ui.column(props, children)
 end
 
-local function iconBadge(glyph, active)
-  return ui.column({ width = (theme.iconSize or 18) * 2, height = (theme.iconSize or 18) * 2, radius = theme.iconSize or 18, fill = active and (theme.accent or "primary") or (theme.card or "surface_container_high"), align = "center", justify = "center" }, {
-    themedGlyph({ name = glyph, size = theme.iconSize or 17, color = active and "on_primary" or (theme.text or "on_surface") }),
-  })
-end
-
-local function settingRow(glyph, title, status, checked, callback)
-  return ui.row({ gap = 10, align = "center" }, {
-    iconBadge(glyph, checked),
-    ui.column({ gap = 2, flexGrow = 1 }, {
-      themedLabel({ text = title, fontSize = (theme.fontSize or 12) + 1, fontWeight = "bold", maxLines = 1 }),
-      themedLabel({ text = status, fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary", maxLines = 1 }),
+local function iosTile(glyph, title, subtitle, active, handler)
+  return ui.column({
+    flexGrow = 1,
+    minHeight = 94,
+    padding = 12,
+    gap = 8,
+    fill = active and (theme.accent or "primary") or (theme.card or "surface_container_high"),
+    border = theme.border or "outline_variant/0.30",
+    borderWidth = 1,
+    radius = 19,
+    onClick = handler,
+  }, {
+    ui.row({ align = "center", justify = "space_between" }, {
+      ui.box({
+        width = 34,
+        height = 34,
+        radius = 17,
+        fill = active and "#FFFFFF24" or (theme.panel or "surface_container"),
+        align = "center",
+        justify = "center",
+      }, {
+        ui.glyph({
+          name = glyph,
+          size = 19,
+          color = active and "#FFFFFFFF" or (theme.text or "on_surface"),
+        }),
+      }),
+      ui.glyph({
+        name = "chevron-right",
+        size = 13,
+        color = active and "#FFFFFFAA" or (theme.muted or "secondary"),
+      }),
     }),
-    ui.toggle({ checked = checked, onChange = callback }),
+    ui.column({ gap = 2 }, {
+      ui.label({
+        text = title,
+        fontSize = (theme.fontSize or 12) + 1,
+        fontWeight = "bold",
+        color = active and "#FFFFFFFF" or (theme.text or "on_surface"),
+        maxLines = 1,
+      }),
+      ui.label({
+        text = subtitle,
+        fontSize = math.max(8, (theme.fontSize or 12) - 2),
+        color = active and "#FFFFFFCC" or (theme.muted or "secondary"),
+        maxLines = 1,
+      }),
+    }),
   })
 end
 
 local function connectivityCard()
-  local children = {
-    themedLabel({ text = "Connectivity", fontSize = theme.fontSize or 12, fontWeight = "bold", color = theme.muted or "secondary" }),
-    settingRow("wifi", "Wi-Fi", wifiStatus, wifiOn, "setWifi"),
+  return ui.column({ gap = 8 }, {
+    ui.row({ gap = 8 }, {
+      iosTile("wifi", "Wi-Fi", wifiStatus, wifiOn, "toggleWifiPower"),
+      iosTile("bluetooth", "Bluetooth", bluetoothStatus, bluetoothOn, "toggleBluetoothPower"),
+    }),
+    ui.row({ gap = 8 }, {
+      iosTile("moon", "Focus", dndOn and "Do Not Disturb" or "Off", dndOn, "toggleFocus"),
+      iosTile("zap", "Power mode", powerProfile, powerProfile == "power-saver", "cyclePowerMode"),
+    }),
     ui.row({ justify = "end" }, {
-      ui.button({ text = wifiExpanded and "Hide" or "Details", glyph = wifiExpanded and "chevron-up" or "chevron-down", variant = "ghost", controlSize = "sm", onClick = "toggleWifiDetails" }),
-    }),
-  }
-  if wifiExpanded then
-    table.insert(children, ui.button({ text = "Scan networks", glyph = "radar", variant = "secondary", controlSize = "sm", onClick = "scanWifi" }))
-    if networks ~= "" then table.insert(children, themedLabel({ text = networks, fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary", maxLines = 4 })) end
-    table.insert(children, ui.input({ value = ssid, placeholder = "Network name", controlSize = "sm", onChange = "setSSID" }))
-    table.insert(children, ui.input({ value = password, placeholder = "Password", password = true, controlSize = "sm", onChange = "setPassword" }))
-    table.insert(children, ui.button({ text = "Join network", variant = "primary", controlSize = "sm", onClick = "connectWifi" }))
-  end
-  table.insert(children, ui.separator({ color = "outline_variant/0.45" }))
-  table.insert(children, settingRow("bluetooth", "Bluetooth", bluetoothStatus, bluetoothOn, "setBluetooth"))
-  table.insert(children, ui.row({ justify = "end" }, {
-    ui.button({ text = bluetoothExpanded and "Hide" or "Details", glyph = bluetoothExpanded and "chevron-up" or "chevron-down", variant = "ghost", controlSize = "sm", onClick = "toggleBluetoothDetails" }),
-  }))
-  if bluetoothExpanded then
-    table.insert(children, ui.button({ text = "Find devices", glyph = "bluetooth-searching", variant = "secondary", controlSize = "sm", onClick = "scanBluetooth" }))
-    if bluetoothDevices ~= "" then table.insert(children, themedLabel({ text = bluetoothDevices, fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary", maxLines = 4 })) end
-    table.insert(children, ui.input({ value = deviceAddress, placeholder = "Device address", controlSize = "sm", onChange = "setDeviceAddress" }))
-    table.insert(children, ui.row({ gap = 6 }, {
-      ui.button({ text = "Connect", controlSize = "sm", onClick = "connectBluetooth" }),
-      ui.button({ text = "Disconnect", variant = "ghost", controlSize = "sm", onClick = "disconnectBluetooth" }),
-    }))
-  end
-  return card(children, { flexGrow = 1 })
-end
-
-local function focusCard()
-  return card({
-    ui.row({ align = "center", gap = 9 }, {
-      iconBadge("moon", dndOn),
-      ui.column({ gap = 2, flexGrow = 1 }, {
-        themedLabel({ text = "Focus", fontSize = (theme.fontSize or 12) + 1, fontWeight = "bold", maxLines = 1 }),
-        themedLabel({ text = dndOn and "Do Not Disturb" or "Off", fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary", maxLines = 1 }),
+      ui.button({
+        text = "Connection details",
+        glyph = "sliders-horizontal",
+        variant = "ghost",
+        controlSize = "sm",
+        onClick = "openConnectionSettings",
       }),
-    }),
-    ui.row({ align = "center", justify = "space_between" }, {
-      themedLabel({ text = "Do Not Disturb", fontSize = math.max(9, (theme.fontSize or 12) - 1), color = theme.muted or "secondary" }),
-      ui.toggle({ checked = dndOn, onChange = "setDnd" }),
-    }),
-    ui.separator({ color = "outline_variant/0.45" }),
-    ui.row({ align = "center", justify = "space_between" }, {
-      themedLabel({ text = "Notifications", fontSize = math.max(9, (theme.fontSize or 12) - 1), color = theme.muted or "secondary" }),
-      ui.button({ glyph = "bell-off", text = "Clear", variant = "ghost", controlSize = "sm", onClick = "clearActive" }),
-    }),
-  })
-end
-
-local function statusCards()
-  local batteryChildren = {
-    ui.row({ align = "center", gap = 10 }, {
-      iconBadge("battery-full", batteryAvailable and batteryPercent > 20),
-      ui.column({ gap = 2, flexGrow = 1 }, {
-        themedLabel({ text = "Battery", fontSize = theme.fontSize or 12, fontWeight = "bold" }),
-        themedLabel({ text = batteryAvailable and batteryStatus or "Unavailable", fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary", maxLines = 1 }),
-      }),
-    }),
-  }
-  if batteryAvailable then
-    table.insert(batteryChildren, ui.row({ align = "center", gap = 8 }, {
-      ui.column({ flexGrow = 1, height = 6, radius = 3, fill = "surface_variant" }, {
-        ui.column({ width = tostring(batteryPercent) .. "%", height = 6, radius = 3, fill = "primary" }, {}),
-      }),
-      themedLabel({ text = tostring(batteryPercent) .. "%", fontSize = math.max(9, (theme.fontSize or 12) - 1), fontWeight = "bold" }),
-    }))
-  end
-  return ui.row({ gap = 9 }, {
-    card(batteryChildren, { flexGrow = 1 }),
-    card({
-      themedLabel({ text = "Power Mode", fontSize = theme.fontSize or 12, fontWeight = "bold" }),
-      themedLabel({ text = powerProfile, fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary", maxLines = 1 }),
-      ui.row({ gap = 6 }, {
-        ui.button({ text = "Saver", controlSize = "sm", variant = powerProfile == "power-saver" and "primary" or "secondary", onClick = "setSaver" }),
-        ui.button({ text = "Balanced", controlSize = "sm", variant = powerProfile == "balanced" and "primary" or "secondary", onClick = "setBalanced" }),
-      }),
-    }, { flexGrow = 1 }),
-  })
-end
-
-local function sliderCard(title, leftGlyph, rightGlyph, value, onChange, subtitle)
-  return card({
-    themedLabel({ text = title, fontSize = math.max(9, (theme.fontSize or 12) - 1), fontWeight = "bold", color = theme.muted or "secondary" }),
-    ui.row({ align = "center", gap = 9 }, {
-      themedGlyph({ name = leftGlyph, size = theme.iconSize or 17, color = theme.muted or "secondary" }),
-      ui.slider({
-        min = 0,
-        max = 100,
-        step = 1,
-        value = value,
-        flexGrow = 1,
-        onChange = onChange,
-      }),
-      themedGlyph({ name = rightGlyph, size = theme.iconSize or 17, color = theme.muted or "secondary" }),
-    }),
-    ui.row({ align = "center", justify = "space_between" }, {
-      themedLabel({ text = subtitle, fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary" }),
-      themedLabel({ text = tostring(value) .. "%", fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary" }),
     }),
   })
 end
 
 local function mediaCard()
-  if noctalia.getConfig("show_media_controls") == false or not hasPlayerctl or (mediaTitle == "" and mediaArtist == "") then return nil end
+  local title = mediaTitle ~= "" and mediaTitle or "Not Playing"
+  local artist = mediaArtist ~= "" and mediaArtist or "Your media will appear here"
   return card({
-    ui.row({ align = "center", gap = 10 }, {
-      iconBadge("music", true),
-      ui.column({ gap = 2, flexGrow = 1 }, {
-        themedLabel({ text = mediaTitle ~= "" and mediaTitle or "Now Playing", fontSize = theme.fontSize or 12, fontWeight = "bold", maxLines = 1 }),
-        themedLabel({ text = mediaArtist, fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary", maxLines = 1 }),
+    ui.row({ align = "center", gap = 11 }, {
+      ui.box({
+        width = 48,
+        height = 48,
+        radius = 12,
+        fill = theme.panel or "surface_container",
+        align = "center",
+        justify = "center",
+      }, {
+        ui.glyph({ name = "music", size = 22, color = theme.accent or "primary" }),
       }),
-      ui.button({ glyph = "player-skip-back", variant = "ghost", tooltip = "Previous", onClick = "mediaPrevious" }),
-      ui.button({
-        glyph = mediaStatus == "Playing" and "player-pause" or "player-play",
-        variant = "ghost",
-        tooltip = "Play / Pause",
-        onClick = "mediaPlayPause",
+      ui.column({ gap = 3, flexGrow = 1 }, {
+        ui.label({ text = title, fontSize = theme.fontSize or 12, fontWeight = "bold", color = theme.text or "on_surface", maxLines = 1 }),
+        ui.label({ text = artist, fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary", maxLines = 1 }),
       }),
-      ui.button({ glyph = "player-skip-forward", variant = "ghost", tooltip = "Next", onClick = "mediaNext" }),
+      ui.glyph({ name = "airplay", size = 18, color = theme.muted or "secondary" }),
     }),
+    ui.row({ align = "center", justify = "center", gap = 24 }, {
+      ui.button({ glyph = "player-skip-back", variant = "ghost", controlSize = "lg", enabled = hasPlayerctl, onClick = "mediaPrevious" }),
+      ui.button({ glyph = mediaStatus == "Playing" and "player-pause" or "player-play", variant = "secondary", controlSize = "lg", enabled = hasPlayerctl, onClick = "mediaPlayPause" }),
+      ui.button({ glyph = "player-skip-forward", variant = "ghost", controlSize = "lg", enabled = hasPlayerctl, onClick = "mediaNext" }),
+    }),
+  }, { padding = 13, radius = 20 })
+end
+
+local function verticalSliderTile(glyph, title, value, callback, lowGlyph, highGlyph)
+  return ui.column({
+    width = 174,
+    height = 190,
+    padding = 12,
+    gap = 7,
+    align = "center",
+    justify = "space_between",
+    fill = theme.card or "surface_container_high",
+    border = theme.border or "outline_variant/0.30",
+    borderWidth = 1,
+    radius = 22,
+  }, {
+    ui.glyph({ name = glyph, size = 18, color = theme.text or "on_surface" }),
+    ui.box({
+      width = 42,
+      height = 122,
+      align = "center",
+      justify = "center",
+      clip = false,
+    }, {
+      ui.slider({
+        min = 0,
+        max = 100,
+        step = 1,
+        value = value,
+        width = 122,
+        height = 38,
+        rotation = 270,
+        controlSize = "sm",
+        onChange = callback,
+        onDragEnd = callback,
+      }),
+    }),
+    ui.row({ align = "center", justify = "space_between" }, {
+      ui.glyph({ name = lowGlyph, size = 13, color = theme.muted or "secondary" }),
+      ui.label({ text = tostring(value) .. "%", fontSize = 10, color = theme.muted or "secondary" }),
+      ui.glyph({ name = highGlyph, size = 13, color = theme.muted or "secondary" }),
+    }),
+  })
+end
+
+local function statusFooter()
+  local batteryText = batteryAvailable and batteryStatus or "Unavailable"
+  return ui.row({ gap = 8 }, {
+    card({
+      ui.row({ align = "center", gap = 9 }, {
+        ui.glyph({ name = "battery-full", size = 21, color = batteryAvailable and (batteryPercent <= 20 and "#F87171" or (theme.accent or "primary")) or (theme.muted or "secondary") }),
+        ui.column({ gap = 2, flexGrow = 1 }, {
+          ui.label({ text = "Battery", fontSize = 11, fontWeight = "bold", color = theme.text or "on_surface" }),
+          ui.label({ text = batteryText, fontSize = 9, color = theme.muted or "secondary", maxLines = 1 }),
+        }),
+        ui.label({ text = batteryAvailable and (tostring(batteryPercent) .. "%") or "—", fontSize = 12, fontWeight = "bold", color = theme.text or "on_surface" }),
+      }),
+    }, { flexGrow = 1, padding = 11, radius = 17 }),
+    card({
+      ui.row({ align = "center", gap = 8 }, {
+        ui.glyph({ name = "bell", size = 19, color = theme.muted or "secondary" }),
+        ui.column({ gap = 2, flexGrow = 1 }, {
+          ui.label({ text = "Notifications", fontSize = 11, fontWeight = "bold", color = theme.text or "on_surface" }),
+          ui.label({ text = dndOn and "Focus is on" or "Manage alerts", fontSize = 9, color = theme.muted or "secondary" }),
+        }),
+        ui.button({ glyph = "x", variant = "ghost", controlSize = "sm", tooltip = "Clear active notifications", onClick = "clearActive" }),
+      }),
+    }, { flexGrow = 1, padding = 11, radius = 17 }),
   })
 end
 
 function render()
   theme = noctalia.state.get("theme") or theme
-  local sections = {
-    connectivity = connectivityCard(),
-    focus = focusCard(),
-    status = statusCards(),
-    brightness = sliderCard("Display", "sun-dim", "sun", brightness, "setBrightness", "Brightness"),
-    sound = sliderCard("Sound", "volume-1", "volume-2", volume, "setVolume", outputStatus),
-    media = mediaCard(),
-  }
-  local content = {
+  panel.render(ui.column({
+    gap = 11,
+    padding = 14,
+    fill = theme.panel or "surface_container/0.94",
+    radius = theme.panelRadius or 26,
+    flexGrow = 1,
+  }, {
     ui.row({ align = "center", justify = "space_between" }, {
-      ui.column({ gap = 2 }, {
-        themedLabel({ text = "Control Center", fontSize = theme.titleSize or 17, fontWeight = "bold", color = theme.text or "on_surface" }),
-        themedLabel({ text = "System controls and status", fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary" }),
+      ui.column({ gap = 1 }, {
+        ui.label({ text = "Control Center", fontSize = theme.titleSize or 18, fontWeight = "bold", color = theme.text or "on_surface" }),
+        ui.label({ text = "Quick controls", fontSize = 10, color = theme.muted or "secondary" }),
       }),
       ui.row({ gap = 4, align = "center" }, {
-        ui.button({ glyph = "settings", text = "Theme", variant = "ghost", controlSize = "sm", onClick = "openThemeStudio" }),
+        ui.button({ glyph = "settings", variant = "ghost", controlSize = "sm", tooltip = "Theme Studio", onClick = "openThemeStudio" }),
         ui.button({ glyph = "x", variant = "ghost", controlSize = "sm", tooltip = "Close Control Center", onClick = "closeControlCenter" }),
       }),
     }),
-  }
-  local order = theme.order or { "connectivity", "focus", "status", "brightness", "sound", "media" }
-  local added = {}
-  for _, id in ipairs(order) do
-    if sections[id] ~= nil and not added[id] then
-      table.insert(content, sections[id])
-      added[id] = true
-    end
-  end
-  for _, id in ipairs({ "connectivity", "focus", "status", "brightness", "sound", "media" }) do
-    if sections[id] ~= nil and not added[id] then table.insert(content, sections[id]) end
-  end
-  panel.render(ui.column({ gap = theme.gap or 10, padding = theme.padding or 14, fill = theme.panel or "transparent", radius = theme.panelRadius or 0, flexGrow = 1 }, {
-    ui.scroll({ gap = theme.gap or 10, flexGrow = 1 }, content),
+    connectivityCard(),
+    mediaCard(),
+    ui.row({ gap = 9, align = "center", justify = "center" }, {
+      verticalSliderTile("sun", "Brightness", brightness, "setBrightness", "sun-dim", "sun"),
+      verticalSliderTile("volume-2", "Sound", volume, "setVolume", "volume-1", "volume-2"),
+    }),
+    statusFooter(),
   }))
 end
 
@@ -338,6 +362,35 @@ end
 function openThemeStudio()
   noctalia.togglePanel("majidwat/noctalia-panel:theme-studio")
 end
+
+function closeControlCenter()
+  panel.close()
+end
+
+function toggleWifiPower()
+  setWifi(not wifiOn)
+end
+
+function toggleBluetoothPower()
+  setBluetooth(not bluetoothOn)
+end
+
+function toggleFocus()
+  setDnd(not dndOn)
+end
+
+function cyclePowerMode()
+  if powerProfile == "power-saver" then
+    setBalanced()
+  else
+    setSaver()
+  end
+end
+
+function openConnectionSettings()
+  noctalia.togglePanel("majidwat/noctalia-panel:connection-settings")
+end
+
 
 function closeControlCenter()
   panel.close()
