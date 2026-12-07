@@ -1,6 +1,6 @@
 id = "majidwat/noctalia-panel"
 name = "NoctaliaPanel"
-version = "0.5.3"
+version = "0.5.4"
 plugin_api = 56
 author = "majidwat"
 license = "MIT"
