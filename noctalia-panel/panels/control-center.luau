@@ -259,6 +259,18 @@ end
 
 function render()
   theme = noctalia.state.get("theme") or theme
+  local content = {
+    connectivityCard(),
+  }
+  if noctalia.getConfig("show_media_controls") ~= false then
+    table.insert(content, mediaCard())
+  end
+  table.insert(content, ui.row({ gap = 9, align = "center", justify = "center" }, {
+    verticalSliderTile("sun", "Brightness", brightness, "setBrightness", "sun-dim", "sun"),
+    verticalSliderTile("volume-2", "Sound", volume, "setVolume", "volume-1", "volume-2"),
+  }))
+  table.insert(content, statusFooter())
+
   panel.render(ui.column({
     gap = 11,
     padding = 14,
@@ -276,13 +288,7 @@ function render()
         ui.button({ glyph = "x", variant = "ghost", controlSize = "sm", tooltip = "Close Control Center", onClick = "closeControlCenter" }),
       }),
     }),
-    connectivityCard(),
-    mediaCard(),
-    ui.row({ gap = 9, align = "center", justify = "center" }, {
-      verticalSliderTile("sun", "Brightness", brightness, "setBrightness", "sun-dim", "sun"),
-      verticalSliderTile("volume-2", "Sound", volume, "setVolume", "volume-1", "volume-2"),
-    }),
-    statusFooter(),
+    ui.scroll({ gap = 11, flexGrow = 1 }, content),
   }))
 end
 
