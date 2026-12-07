@@ -88,75 +88,83 @@ local function card(children, extra)
   return ui.column(props, children)
 end
 
+local function sectionHeader(title, settingsAction)
+  return ui.row({ align = "center", justify = "space_between" }, {
+    ui.label({
+      text = title,
+      fontSize = (theme.fontSize or 12) + 1,
+      fontWeight = "bold",
+      color = theme.text or "on_surface",
+      flexGrow = 1,
+    }),
+    ui.button({
+      glyph = "settings-2",
+      variant = "ghost",
+      controlSize = "sm",
+      tooltip = "Open section settings",
+      onClick = settingsAction or "openPluginSettings",
+    }),
+  })
+end
+
 local function iosTile(glyph, title, subtitle, active, handler)
   return ui.column({
     flexGrow = 1,
-    minHeight = 94,
-    padding = 12,
-    gap = 8,
+    minHeight = 66,
+    padding = 9,
+    gap = 5,
     fill = active and (theme.accent or "primary") or (theme.card or "surface_container_high"),
     border = theme.border or "outline_variant/0.30",
     borderWidth = 1,
-    radius = 19,
+    radius = theme.cardRadius or 16,
     onClick = handler,
   }, {
-    ui.row({ align = "center", justify = "space_between" }, {
-      ui.column({
-        width = 34,
-        height = 34,
-        radius = 17,
-        fill = active and "#FFFFFF24" or (theme.panel or "surface_container"),
-        align = "center",
-        justify = "center",
-      }, {
-        ui.glyph({
-          name = glyph,
-          size = 19,
+    ui.row({ align = "center", gap = 8 }, {
+      ui.glyph({
+        name = glyph,
+        size = 15,
+        color = active and "#FFFFFFFF" or (theme.text or "on_surface"),
+      }),
+      ui.column({ gap = 1, flexGrow = 1 }, {
+        ui.label({
+          text = title,
+          fontSize = theme.fontSize or 11,
+          fontWeight = "bold",
           color = active and "#FFFFFFFF" or (theme.text or "on_surface"),
+          maxLines = 1,
+        }),
+        ui.label({
+          text = subtitle,
+          fontSize = math.max(8, (theme.fontSize or 11) - 3),
+          color = active and "#FFFFFFCC" or (theme.muted or "secondary"),
+          maxLines = 1,
         }),
       }),
       ui.glyph({
         name = "chevron-right",
-        size = 13,
+        size = 11,
         color = active and "#FFFFFFAA" or (theme.muted or "secondary"),
-      }),
-    }),
-    ui.column({ gap = 2 }, {
-      ui.label({
-        text = title,
-        fontSize = (theme.fontSize or 12) + 1,
-        fontWeight = "bold",
-        color = active and "#FFFFFFFF" or (theme.text or "on_surface"),
-        maxLines = 1,
-      }),
-      ui.label({
-        text = subtitle,
-        fontSize = math.max(8, (theme.fontSize or 12) - 2),
-        color = active and "#FFFFFFCC" or (theme.muted or "secondary"),
-        maxLines = 1,
       }),
     }),
   })
 end
 
 local function connectivityCard()
-  return ui.column({ gap = 8 }, {
-    ui.row({ gap = 8 }, {
+  return ui.column({ gap = 6 }, {
+    sectionHeader("Connectivity", "openConnectionSettings"),
+    ui.row({ gap = 7 }, {
       iosTile("wifi", "Wi-Fi", wifiStatus, wifiOn, "toggleWifiPower"),
       iosTile("bluetooth", "Bluetooth", bluetoothStatus, bluetoothOn, "toggleBluetoothPower"),
     }),
-    ui.row({ gap = 8 }, {
+  })
+end
+
+local function focusCard()
+  return ui.column({ gap = 6 }, {
+    sectionHeader("Focus and power"),
+    ui.row({ gap = 7 }, {
       iosTile("moon", "Focus", dndOn and "Do Not Disturb" or "Off", dndOn, "toggleFocus"),
       iosTile("zap", "Power mode", powerProfile, powerProfile == "power-saver", "cyclePowerMode"),
-    }),
-    ui.row({ justify = "end" }, {
-      ui.button({
-        text = "Connection details",
-        glyph = "sliders-horizontal",
-        variant = "ghost",
-        controlSize = "sm",
-        onClick = "openConnectionSettings",
-      }),
     }),
   })
 end
@@ -164,70 +172,59 @@ end
 local function mediaCard()
   local title = mediaTitle ~= "" and mediaTitle or "Not Playing"
   local artist = mediaArtist ~= "" and mediaArtist or "Your media will appear here"
-  return card({
-    ui.row({ align = "center", gap = 11 }, {
-      ui.column({
-        width = 48,
-        height = 48,
-        radius = 12,
-        fill = theme.panel or "surface_container",
-        align = "center",
-        justify = "center",
-      }, {
-        ui.glyph({ name = "music", size = 22, color = theme.accent or "primary" }),
+  return ui.column({ gap = 6 }, {
+    sectionHeader("Media"),
+    card({
+      ui.row({ align = "center", gap = 9 }, {
+        ui.column({
+          width = 34,
+          height = 34,
+          radius = 9,
+          fill = theme.panel or "surface_container",
+          align = "center",
+          justify = "center",
+        }, {
+          ui.glyph({ name = "music", size = 16, color = theme.accent or "primary" }),
+        }),
+        ui.column({ gap = 2, flexGrow = 1 }, {
+          ui.label({ text = title, fontSize = theme.fontSize or 11, fontWeight = "bold", color = theme.text or "on_surface", maxLines = 1 }),
+          ui.label({ text = artist, fontSize = math.max(8, (theme.fontSize or 11) - 3), color = theme.muted or "secondary", maxLines = 1 }),
+        }),
       }),
-      ui.column({ gap = 3, flexGrow = 1 }, {
-        ui.label({ text = title, fontSize = theme.fontSize or 12, fontWeight = "bold", color = theme.text or "on_surface", maxLines = 1 }),
-        ui.label({ text = artist, fontSize = math.max(8, (theme.fontSize or 12) - 2), color = theme.muted or "secondary", maxLines = 1 }),
+      ui.row({ align = "center", justify = "center", gap = 16 }, {
+        ui.button({ glyph = "player-skip-back", variant = "ghost", controlSize = "sm", enabled = hasPlayerctl, onClick = "mediaPrevious" }),
+        ui.button({ glyph = mediaStatus == "Playing" and "player-pause" or "player-play", variant = "secondary", controlSize = "md", enabled = hasPlayerctl, onClick = "mediaPlayPause" }),
+        ui.button({ glyph = "player-skip-forward", variant = "ghost", controlSize = "sm", enabled = hasPlayerctl, onClick = "mediaNext" }),
       }),
-      ui.glyph({ name = "airplay", size = 18, color = theme.muted or "secondary" }),
-    }),
-    ui.row({ align = "center", justify = "center", gap = 24 }, {
-      ui.button({ glyph = "player-skip-back", variant = "ghost", controlSize = "lg", enabled = hasPlayerctl, onClick = "mediaPrevious" }),
-      ui.button({ glyph = mediaStatus == "Playing" and "player-pause" or "player-play", variant = "secondary", controlSize = "lg", enabled = hasPlayerctl, onClick = "mediaPlayPause" }),
-      ui.button({ glyph = "player-skip-forward", variant = "ghost", controlSize = "lg", enabled = hasPlayerctl, onClick = "mediaNext" }),
-    }),
-  }, { padding = 13, radius = 20 })
+    }, { padding = 10, radius = theme.cardRadius or 16 }),
+  })
 end
 
-local function verticalSliderTile(glyph, title, value, callback, lowGlyph, highGlyph)
-  return ui.column({
-    width = 174,
-    height = 190,
-    padding = 12,
-    gap = 7,
-    align = "center",
-    justify = "space_between",
-    fill = theme.card or "surface_container_high",
-    border = theme.border or "outline_variant/0.30",
-    borderWidth = 1,
-    radius = 22,
-  }, {
-    ui.glyph({ name = glyph, size = 18, color = theme.text or "on_surface" }),
-    ui.column({
-      width = 42,
-      height = 122,
-      align = "center",
-      justify = "center",
-    }, {
-      ui.slider({
-        min = 0,
-        max = 100,
-        step = 1,
-        value = value,
-        width = 122,
-        height = 38,
-        rotation = 270,
-        controlSize = "sm",
-        onChange = callback,
-        onDragEnd = callback,
-      }),
+local function sliderRow(glyph, title, value, callback, lowGlyph, highGlyph)
+  return ui.row({ align = "center", gap = 9 }, {
+    ui.glyph({ name = glyph, size = 16, color = theme.text or "on_surface" }),
+    ui.label({ text = title, fontSize = theme.fontSize or 11, color = theme.text or "on_surface", width = 76 }),
+    ui.slider({
+      min = 0,
+      max = 100,
+      step = 1,
+      value = value,
+      controlSize = "sm",
+      flexGrow = 1,
+      onChange = callback,
+      onDragEnd = callback,
     }),
-    ui.row({ align = "center", justify = "space_between" }, {
-      ui.glyph({ name = lowGlyph, size = 13, color = theme.muted or "secondary" }),
-      ui.label({ text = tostring(value) .. "%", fontSize = 10, color = theme.muted or "secondary" }),
-      ui.glyph({ name = highGlyph, size = 13, color = theme.muted or "secondary" }),
-    }),
+    ui.label({ text = tostring(value) .. "%", fontSize = 10, color = theme.muted or "secondary", width = 34, textAlign = "end" }),
+  })
+end
+
+local function levelsCard()
+  return ui.column({ gap = 6 }, {
+    sectionHeader("Display and sound"),
+    card({
+      sliderRow("sun", "Brightness", brightness, "setBrightness", "sun-dim", "sun"),
+      sliderRow("volume-2", "Volume", volume, "setVolume", "volume-1", "volume-2"),
+    }, { padding = 11, radius = theme.cardRadius or 16 }),
   })
 end
 
@@ -261,34 +258,32 @@ function render()
   theme = noctalia.state.get("theme") or theme
   local content = {
     connectivityCard(),
+    focusCard(),
   }
   if noctalia.getConfig("show_media_controls") ~= false then
     table.insert(content, mediaCard())
   end
-  table.insert(content, ui.row({ gap = 9, align = "center", justify = "center" }, {
-    verticalSliderTile("sun", "Brightness", brightness, "setBrightness", "sun-dim", "sun"),
-    verticalSliderTile("volume-2", "Sound", volume, "setVolume", "volume-1", "volume-2"),
-  }))
+  table.insert(content, levelsCard())
   table.insert(content, statusFooter())
 
   panel.render(ui.column({
-    gap = 11,
-    padding = 14,
+    gap = 9,
+    padding = 12,
     fill = theme.panel or "surface_container/0.94",
     radius = theme.panelRadius or 26,
     flexGrow = 1,
   }, {
     ui.row({ align = "center", justify = "space_between" }, {
       ui.column({ gap = 1 }, {
-        ui.label({ text = "Control Center", fontSize = theme.titleSize or 18, fontWeight = "bold", color = theme.text or "on_surface" }),
-        ui.label({ text = "Quick controls", fontSize = 10, color = theme.muted or "secondary" }),
+        ui.label({ text = "Control Center", fontSize = theme.titleSize or 17, fontWeight = "bold", color = theme.text or "on_surface" }),
+        ui.label({ text = "Quick controls", fontSize = 9, color = theme.muted or "secondary" }),
       }),
-      ui.row({ gap = 4, align = "center" }, {
+      ui.row({ gap = 3, align = "center" }, {
         ui.button({ glyph = "settings", variant = "ghost", controlSize = "sm", tooltip = "Theme Studio", onClick = "openThemeStudio" }),
         ui.button({ glyph = "x", variant = "ghost", controlSize = "sm", tooltip = "Close Control Center", onClick = "closeControlCenter" }),
       }),
     }),
-    ui.scroll({ gap = 11, flexGrow = 1 }, content),
+    ui.scroll({ gap = 9, flexGrow = 1 }, content),
   }))
 end
 
@@ -394,6 +389,10 @@ end
 
 function openConnectionSettings()
   noctalia.togglePanel("majidwat/noctalia-panel:connection-settings")
+end
+
+function openPluginSettings()
+  noctalia.openSettings()
 end
 
 
