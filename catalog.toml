@@ -1,11 +1,11 @@
 [[plugin]]
 id = "majidwat/noctalia-panel"
 name = "NoctaliaPanel"
-version = "0.5.2"
+version = "0.5.3"
 author = "majidwat"
 license = "MIT"
 icon = "layout-dashboard"
-description = "Independent system panels with a live visual Theme Studio, editable colors, transparency, spacing, sizing, profiles, and drag-reorderable Control Center sections."
+description = "Independent system panels with an iOS 18-inspired Control Center and a live visual Theme Studio."
 deprecated = false
 plugin_api = 56
 tags = ["panel", "theme", "visual-editor", "customization", "wifi", "bluetooth", "network", "settings", "audio", "battery", "clock", "notifications"]
