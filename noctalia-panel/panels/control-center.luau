@@ -231,29 +231,28 @@ end
 local function statusFooter()
   local batteryText = batteryAvailable and batteryStatus or "Unavailable"
   return ui.column({ gap = 6 }, {
-    sectionHeader("System status"), 
+    sectionHeader("System status"),
     ui.row({ gap = 8 }, {
-    card({
-      ui.row({ align = "center", gap = 9 }, {
-        ui.glyph({ name = "battery-full", size = 15, color = batteryAvailable and (batteryPercent <= 20 and "#F87171" or (theme.accent or "primary")) or (theme.muted or "secondary") }),
-        ui.column({ gap = 2, flexGrow = 1 }, {
-          ui.label({ text = "Battery", fontSize = 11, fontWeight = "bold", color = theme.text or "on_surface" }),
-          ui.label({ text = batteryText, fontSize = 9, color = theme.muted or "secondary", maxLines = 1 }),
+      card({
+        ui.row({ align = "center", gap = 8 }, {
+          ui.glyph({ name = "battery-full", size = 15, color = batteryAvailable and (batteryPercent <= 20 and "#F87171" or (theme.accent or "primary")) or (theme.muted or "secondary") }),
+          ui.column({ gap = 2, flexGrow = 1 }, {
+            ui.label({ text = "Battery", fontSize = 10, fontWeight = "bold", color = theme.text or "on_surface" }),
+            ui.label({ text = batteryText, fontSize = 9, color = theme.muted or "secondary", maxLines = 1 }),
+          }),
+          ui.label({ text = batteryAvailable and (tostring(batteryPercent) .. "%") or "—", fontSize = 11, fontWeight = "bold", color = theme.text or "on_surface" }),
         }),
-        ui.label({ text = batteryAvailable and (tostring(batteryPercent) .. "%") or "—", fontSize = 12, fontWeight = "bold", color = theme.text or "on_surface" }),
-      }),
-    }, { flexGrow = 1, padding = 11, radius = 17 }),
-    card({
-      ui.row({ align = "center", gap = 8 }, {
-        ui.glyph({ name = "bell", size = 15, color = theme.muted or "secondary" }),
-        ui.column({ gap = 2, flexGrow = 1 }, {
-          ui.label({ text = "Notifications", fontSize = 11, fontWeight = "bold", color = theme.text or "on_surface" }),
-          ui.label({ text = dndOn and "Focus is on" or "Manage alerts", fontSize = 9, color = theme.muted or "secondary" }),
+      }, { flexGrow = 1, padding = 9, radius = theme.cardRadius or 16 }),
+      card({
+        ui.row({ align = "center", gap = 8 }, {
+          ui.glyph({ name = "bell", size = 15, color = theme.muted or "secondary" }),
+          ui.column({ gap = 2, flexGrow = 1 }, {
+            ui.label({ text = "Notifications", fontSize = 10, fontWeight = "bold", color = theme.text or "on_surface" }),
+            ui.label({ text = dndOn and "Focus is on" or "Manage alerts", fontSize = 9, color = theme.muted or "secondary" }),
+          }),
+          ui.button({ glyph = "x", variant = "ghost", controlSize = "sm", tooltip = "Clear active notifications", onClick = "clearActive" }),
         }),
-        ui.button({ glyph = "x", variant = "ghost", controlSize = "sm", tooltip = "Clear active notifications", onClick = "clearActive" }),
-      }),
-    }, { flexGrow = 1, padding = 9, radius = theme.cardRadius or 16 }),
-    }, { flexGrow = 1, padding = 9, radius = theme.cardRadius or 16 }),
+      }, { flexGrow = 1, padding = 9, radius = theme.cardRadius or 16 }),
     }),
   })
 end
