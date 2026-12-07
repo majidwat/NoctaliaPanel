@@ -6,7 +6,7 @@ A standalone plugin for Noctalia Shell **v5.6.0**. All UI and behavior live in t
 
 | Panel | Features |
 |---|---|
-| **Control Center** | Wi-Fi and Bluetooth quick toggles, focus / Do Not Disturb, battery status, power profile, brightness, output volume, notifications, and optional media controls |
+| **Control Center** | Compact Wi-Fi and Bluetooth quick toggles, focus / Do Not Disturb, battery status, power profile, combined horizontal brightness and volume sliders, notifications, and optional media controls |
 | **Connection Settings** | Dedicated Wi-Fi network scanning, network selection, password-based connection, active-profile disconnect, Bluetooth discovery, pairing/trusting, connect, and disconnect |
 | **Calendar** | Monthly calendar navigation, configurable first weekday, and configurable clock display |
 
