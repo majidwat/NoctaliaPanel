@@ -200,7 +200,7 @@ local function mediaCard()
   })
 end
 
-local function sliderRow(glyph, title, value, callback, lowGlyph, highGlyph)
+local function sliderRow(glyph, title, value, callback)
   return ui.row({ align = "center", gap = 9 }, {
     ui.glyph({ name = glyph, size = 16, color = theme.text or "on_surface" }),
     ui.label({ text = title, fontSize = theme.fontSize or 11, color = theme.text or "on_surface", width = 76 }),
@@ -222,18 +222,20 @@ local function levelsCard()
   return ui.column({ gap = 6 }, {
     sectionHeader("Display and sound"),
     card({
-      sliderRow("sun", "Brightness", brightness, "setBrightness", "sun-dim", "sun"),
-      sliderRow("volume-2", "Volume", volume, "setVolume", "volume-1", "volume-2"),
+      sliderRow("sun", "Brightness", brightness, "setBrightness"),
+      sliderRow("volume-2", "Volume", volume, "setVolume"),
     }, { padding = 11, radius = theme.cardRadius or 16 }),
   })
 end
 
 local function statusFooter()
   local batteryText = batteryAvailable and batteryStatus or "Unavailable"
-  return ui.row({ gap = 8 }, {
+  return ui.column({ gap = 6 }, {
+    sectionHeader("System status"), 
+    ui.row({ gap = 8 }, {
     card({
       ui.row({ align = "center", gap = 9 }, {
-        ui.glyph({ name = "battery-full", size = 21, color = batteryAvailable and (batteryPercent <= 20 and "#F87171" or (theme.accent or "primary")) or (theme.muted or "secondary") }),
+        ui.glyph({ name = "battery-full", size = 15, color = batteryAvailable and (batteryPercent <= 20 and "#F87171" or (theme.accent or "primary")) or (theme.muted or "secondary") }),
         ui.column({ gap = 2, flexGrow = 1 }, {
           ui.label({ text = "Battery", fontSize = 11, fontWeight = "bold", color = theme.text or "on_surface" }),
           ui.label({ text = batteryText, fontSize = 9, color = theme.muted or "secondary", maxLines = 1 }),
@@ -243,14 +245,16 @@ local function statusFooter()
     }, { flexGrow = 1, padding = 11, radius = 17 }),
     card({
       ui.row({ align = "center", gap = 8 }, {
-        ui.glyph({ name = "bell", size = 19, color = theme.muted or "secondary" }),
+        ui.glyph({ name = "bell", size = 15, color = theme.muted or "secondary" }),
         ui.column({ gap = 2, flexGrow = 1 }, {
           ui.label({ text = "Notifications", fontSize = 11, fontWeight = "bold", color = theme.text or "on_surface" }),
           ui.label({ text = dndOn and "Focus is on" or "Manage alerts", fontSize = 9, color = theme.muted or "secondary" }),
         }),
         ui.button({ glyph = "x", variant = "ghost", controlSize = "sm", tooltip = "Clear active notifications", onClick = "clearActive" }),
       }),
-    }, { flexGrow = 1, padding = 11, radius = 17 }),
+    }, { flexGrow = 1, padding = 9, radius = theme.cardRadius or 16 }),
+    }, { flexGrow = 1, padding = 9, radius = theme.cardRadius or 16 }),
+    }),
   })
 end
 
