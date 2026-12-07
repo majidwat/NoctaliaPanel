@@ -101,7 +101,7 @@ local function iosTile(glyph, title, subtitle, active, handler)
     onClick = handler,
   }, {
     ui.row({ align = "center", justify = "space_between" }, {
-      ui.box({
+      ui.column({
         width = 34,
         height = 34,
         radius = 17,
@@ -166,7 +166,7 @@ local function mediaCard()
   local artist = mediaArtist ~= "" and mediaArtist or "Your media will appear here"
   return card({
     ui.row({ align = "center", gap = 11 }, {
-      ui.box({
+      ui.column({
         width = 48,
         height = 48,
         radius = 12,
@@ -204,12 +204,11 @@ local function verticalSliderTile(glyph, title, value, callback, lowGlyph, highG
     radius = 22,
   }, {
     ui.glyph({ name = glyph, size = 18, color = theme.text or "on_surface" }),
-    ui.box({
+    ui.column({
       width = 42,
       height = 122,
       align = "center",
       justify = "center",
-      clip = false,
     }, {
       ui.slider({
         min = 0,
